@@ -8,11 +8,9 @@
 
 <!-- 소유권 인증(각 도메인별 값으로 교체) -->
 <meta name="naver-site-verification" content="3d90b88f5b034dcafecbefafa2709d57a999bf64" />
-<meta name="google-site-verification" content="구글_인증코드_여기에" />
 
 <!-- Canonical (대표 URL로 고정) -->
-<link rel="canonical" href="https://biznovalab.com/" />
-<meta name="robots" content="index,follow" />
+<meta name="robots" content="noindex,follow" />
 <meta name="subject" content="비즈니스혁신연구소" />
 <meta name="title" content="비즈니스혁신연구소" />
 <meta name="author" content="비즈니스혁신연구소">
@@ -374,7 +372,7 @@
 
   <div class="inner">
     <div class="copy">
-      <div class="eyebrow">비즈니스 혁신 프론티어 프로그렘</div>
+      <div class="eyebrow">비즈니스 혁신 프론티어 프로그램</div>
       <h2 class="title">신청이 완료되었습니다.<br>빠른 안내드리겠습니다.</b></h2>
     </div>
     <div class="feature-list" role="list">
@@ -569,236 +567,7 @@
 
 
 
-<section id="reviewSection">
-  <style>
-    /* ===== Scope: #reviewSection only ===== */
-    #reviewSection{
-      /* ✅ body 영향과 무관하게 이 섹션은 항상 흰 배경 */
-      background:#fff;
 
-      --ink:#0f172a;
-      --sub:#475569;
-      --brand:#2563eb;   /* 포인트 블루 */
-      --hl:#cfe7ff;      /* 하이라이트 */
-      --line:#e5e7eb;
-      --card:#ffffff;
-      font-family: Pretendard, "Noto Sans KR", "Noto Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 40px 16px 64px;
-
-      /* ✅ full-bleed(좌우 끝까지) 배경 레이어 안정화 */
-      position:relative;
-      isolation:isolate;
-    }
-
-    /* ✅ 섹션 바깥(좌우)까지 흰색이 깔리도록 “전체폭 배경 레이어” */
-    #reviewSection::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:#fff;
-      z-index:-1;
-
-      /* full-bleed trick: 뷰포트 전체폭으로 확장 */
-      left:50%;
-      right:50%;
-      margin-left:-50vw;
-      margin-right:-50vw;
-    }
-
-    /* 제목 */
-    #reviewSection .title{
-      text-align:center;
-      font-weight:900;
-      line-height:1.2;
-      letter-spacing:-.4px;
-      margin: 0 auto 32px;
-    }
-    #reviewSection .title .l1{
-      display:block;
-      font-size:32px;
-      color:#111827;
-    }
-    #reviewSection .title .l2{
-      display:inline-block;
-      font-size:34px;
-      color:var(--brand);
-      background:linear-gradient(transparent 65%, var(--hl) 65% 100%);
-      border-radius:2px;
-      padding:0 .06em;
-    }
-
-    /* 후기 그리드 */
-    #reviewSection .grid{
-      display:grid;
-      gap:20px;
-      grid-template-columns: repeat(auto-fit, minmax(340px,1fr));
-    }
-
-    /* 카드 */
-    #reviewSection .card{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:16px;
-      box-shadow:0 1px 3px rgba(16,24,40,.06);
-      overflow:hidden;
-      display:flex;
-      flex-direction:column;
-      transition: all .25s ease;
-    }
-    #reviewSection .card:hover{ box-shadow:0 6px 20px rgba(0,0,0,.08); transform:translateY(-2px); }
-
-    /* 썸네일 */
-    #reviewSection .thumb{
-      width:100%;
-      aspect-ratio: 16/9;
-      background:#f9fafb;
-      overflow:hidden;
-    }
-    #reviewSection .thumb img{
-      width:100%; height:100%; object-fit:cover; display:block;
-      transition: transform .45s ease;
-    }
-    #reviewSection .card:hover .thumb img{ transform:scale(1.05); }
-
-    /* 내용 */
-    #reviewSection .content{ padding:20px; display:flex; flex-direction:column; gap:12px; }
-
-    #reviewSection .label{
-      font-size:15px; font-weight:700; color:var(--ink);
-    }
-    #reviewSection .highlight{
-      color:var(--brand); font-weight:900; font-size:20px;
-    }
-    #reviewSection .stars{ color:#fbbf24; font-size:18px; letter-spacing:2px; }
-
-    /* 본문 */
-    #reviewSection .text{
-      font-size:15px; line-height:1.6; color:#374151;
-      white-space:pre-line;
-    }
-
-    /* 작성자 */
-    #reviewSection .author{
-      display:flex; align-items:center; gap:12px; margin-top:auto;
-    }
-    #reviewSection .author img{
-      width:46px; height:46px; border-radius:50%; object-fit:cover; border:1px solid #e5e7eb;
-    }
-    #reviewSection .author .info{ display:flex; flex-direction:column; }
-    #reviewSection .author .name{ font-weight:700; color:var(--ink); font-size:15px; }
-    #reviewSection .author .role{ font-size:13px; color:#6b7280; }
-
-    /* 성과 Progress */
-    #reviewSection .progress-wrap{
-      background:#f3f4f6; border-radius:8px; overflow:hidden;
-      font-size:13px; margin-top:8px;
-    }
-    #reviewSection .progress-bar{
-      background:var(--brand); color:#fff; text-align:right;
-      font-weight:600; padding:4px 8px;
-      border-radius:8px; white-space:nowrap;
-      transition:width .6s ease;
-    }
-
-    /* 반응형 */
-    @media (max-width: 420px){
-      #reviewSection{ padding: 34px 14px 54px; }
-      #reviewSection .title .l1{ font-size:28px; }
-      #reviewSection .title .l2{ font-size:30px; }
-      #reviewSection .grid{ grid-template-columns: 1fr; }
-    }
-  </style>
-
-  <!-- 제목 -->
-  <h2 class="title">
-    <span class="l1">실제 후기</span>
-    <!-- <span class="l2">고객들의 생생 후기!</span> -->
-  </h2>
-
-  <div class="grid">
-    <!-- 후기 카드 01 -->
-    <div class="card">
-      <div class="content">
-        <div class="label">본업이 더이상 통하지 않던 대표님 (오프라인/운영형)</div>
-        <div class="highlight">“이제는 ‘뭘 먼저 바꿔야 하는지’가 현장에서 바로 보입니다.”</div>
-        <div class="stars">★★★★★</div>
-        <p class="text">"솔직히 광고비 늘리고 이런 문제가 아니었어요. 예전 방식이 더이상 안 먹히는데, 무엇부터 바꿔야 하는지 기준이 없었습니다.
-여기 와서 좋았던 건 ‘동기부여’가 아니라, 상황을 보면 바로 실행으로 옮길 수 있는 판단 순서(공식)를 알려준다는 점이었습니다.
-
-고객 반응이 왜 달라졌는지,
-어느 지점에서 구매가 멈추는지,
-지금 우리 업에서는 무엇을 먼저 검증해야 하는지
-
-이게 머릿속에 정리되니까, 가게 운영하면서도 바로바로 보이더라고요.
-예전에는 다양한 사람을 만나도 ‘좋은 얘기’로 끝났는데, 지금은 다른 업종 사람들과 대화해도 우리 사업에 적용할 액션이 바로 뽑힙니다.
-그게 제게 가장 큰 혁신이었습니다."</p>
-        <div class="author">
-          <div class="info">
-            <span class="name">김*준 대표님</span>
-            <span class="role">오프라인 기반 운영업 · 9년차</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 후기 카드 02 -->
-    <div class="card">
-      <div class="content">
-        <div class="label">기반 없이 막막했던 대표님 (B2B/서비스형)</div>
-        <div class="highlight">“환경이 바뀌면 ‘다음 수’를 뽑는 패턴이 생겼습니다.”</div>
-        <div class="stars">★★★★★</div>
-        <p class="text">"시장이 바뀐 건 느끼는데, 저는 아무 기반이 없었어요. 뭘 바꿔야 하는지, 뭘 먼저 검증해야 하는지 순서가 없어서 늘 불안했습니다.
-여기서는 ‘이걸 하세요’보다 훨씬 중요한 걸 배웠습니다.
-
-이런 환경이면
-1) 시대의 흐름을 먼저 깊이 파악하고
-2) 고객의 행동 변화를 어떻게 해석하고
-3) 어떻게 다르게 융합해가는지
-
-실전 공식과 패턴으로 알려주니까 이해가 빠르고, 바로 실행이 되더라고요.
-특히 다양한 업종 분들을 만나도 이제 대화가 산만해지지 않습니다.
-우리 사업에 적용하면 ‘첫 번째 실험이 뭔지’가 현장에서 바로 보이고, 팀 회의도 추상이 아니라 실행 설계로 바뀌었습니다.
-막막함이 사라지고 ‘전진하는 방식’을 얻은 느낌입니다."</p>
-        <div class="author">
-          <div class="info">
-            <span class="name">이*현 대표님</span>
-            <span class="role">B2B 서비스 · 프로젝트 수주형</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 후기 카드 03 -->
-    <div class="card">
-      <div class="content">
-        <div class="label">실행은 했지만 헛바퀴였던 대표님 (제조/유통/팀 운영)</div>
-        <div class="highlight">“실행이 ‘노동’이 아니라 ‘학습’으로 바뀌었습니다.”</div>
-        <div class="stars">★★★★★</div>
-        <p class="text">"저는 실행력은 있는 편이었습니다. 그런데 성과가 안 나오면 더 하고, 더 하다 지치고… 결국 헛바퀴였어요.
-문제는 ‘시대가 바뀌었을 때 무엇을 먼저 바꿔야 하는지’가 안 보였다는 겁니다.
-
-여기서는 딱 그걸 잡아줍니다.
-상황을 보면,
-‘지금 무너진 게 상품인지, 채널인지, 제안인지, 운영인지’
-그리고 ‘어떤 순서로 실험을 돌려야 손실이 적고 학습이 빠른지’
-
-이걸 패턴으로 익히니까, 현장에서 바로 적용됩니다.
-다른 업종 사람들과 이야기하다가도 ‘우리 업에선 이걸 먼저 체크해야겠다’가 바로 떠오르고,
-팀원들과도 감정이 아니라 실험 설계로 대화가 바뀌었습니다.
-지금은 한 번에 대박이 아니라, 매주 더 똑똑해지는 방식으로 성과를 만들어가고 있다는 확신이 생겼습니다."</p>
-        <div class="author">
-          <div class="info">
-            <span class="name">박*영 대표님</span>
-            <span class="role">제조/유통 · 팀 운영</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
 
 
 

@@ -105,17 +105,18 @@
           <li><a href="./special-column.html">확장 칼럼</a></li>
           <li><a href="./case-column.html">혁신 사례</a></li>
           <li><a href="./series-column.html">연재 칼럼</a></li>
-          <!-- <li><a href="./columns.html?cat=insight">산업 인사이트</a></li>
-          <li><a href="./columns.html?cat=ceo">CEO 인사이트</a></li> -->
         </ul>
       </div>
       
       <div class="col">
         <h4>혁신 광장</h4>
         <ul>
+          <li><a href="./think1-guide.html">생각 1% 그룹 안내</a></li>
           <li><a href="./community-company.html">생각 1% 그룹</a></li>
           <li><a href="./innolab.html">혁신 인큐베이션 랩</a></li>
           <li><a href="./community-solution.html">혁신 인사이트</a></li>
+          <li><a href="./success-case.html">혁신 성공 사례</a></li>
+          <li><span style="opacity:.5;font-size:.92rem">혁신몰 (추후 예정)</span></li>
         </ul>
       </div>
 
@@ -159,14 +160,12 @@
         </div>
 
         <div class="policies">
-          <a href="#">개인정보처리방침</a>
-          <a href="#">이용약관</a>
-          <a href="#">법적고지</a>
-          <a href="#">사이트맵</a>
+          <a href="./privacy.html">개인정보처리방침</a>
+          <a href="./terms.html">이용약관</a>
         </div>
 
         <div class="copy">
-          COPYRIGHT © 2025 BUSINESS INNOVATION LAB<br>
+          COPYRIGHT © 2026 BUSINESS INNOVATION LAB<br>
           ALL RIGHTS RESERVED
         </div>
       </div>
@@ -208,6 +207,7 @@
     });
   }
   function link(it) {
+    if (it.href === '#soon') return '<span style="opacity:.5;font-size:.92rem">' + esc(it.label) + '</span>';
     return '<a href="' + esc(it.href || '#') + '"' + (it.new_tab ? ' target="_blank" rel="noopener"' : '') + '>' + esc(it.label) + '</a>';
   }
   function render(d) {

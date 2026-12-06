@@ -15,13 +15,15 @@
     return;
   }
 
+  /* v9: 로그인한 회원이면 회원 토큰으로 읽음 (DB 권한이 등급을 확인) */
   function rest(table, qs) {
-    return fetch(CFG.url + '/rest/v1/' + table + '?' + qs, {
+    var A = window.BNL_AUTH;
+    return (A ? A.token() : Promise.resolve(null)).then(function (tk) { return fetch(CFG.url + '/rest/v1/' + table + '?' + qs, {
       headers: {
         apikey: CFG.anonKey,
-        Authorization: 'Bearer ' + CFG.anonKey,
+        Authorization: 'Bearer ' + (tk || CFG.anonKey),
       },
-    }).then(function (r) {
+    }); }).then(function (r) {
       if (!r.ok) throw new Error(table + ' 로드 실패 (' + r.status + ')');
       return r.json();
     });
@@ -370,10 +372,15 @@
 
     // DIRECTORY (categories + companies 합치기) — 해당 섹션이 있는 페이지에서만
     if (!document.getElementById('partnerDirectory')) return;
-    Promise.all([
+    var done = function () {};
+    (window.BNL_AUTH ? window.BNL_AUTH.whenAllowed() : Promise.resolve()).then(function () {
+      if (window.BNL_AUTH) done = window.BNL_AUTH.loading(document.getElementById('pdContent'));
+      return Promise.all([
       rest('categories', 'is_active=eq.true&order=sort_order.asc'),
       rest('companies', 'is_active=eq.true&order=sort_order.asc'),
-    ]).then(function (res) {
+      ]);
+    }).then(function (res) {
+      done();
       var cats = res[0], comps = res[1];
       var data = cats.map(function (cat) {
         return {
@@ -401,7 +408,7 @@
       // v6: 상세 패널이 있는 새 디렉터리 섹션이면 그 렌더러를, 아니면 기존 렌더러를 사용
       if (typeof window.BNL_renderPartners === 'function') window.BNL_renderPartners(data);
       else renderDirectory(data);
-    }).catch(function (e) { console.error('[BNL directory]', e); });
+    }).catch(function (e) { done(); console.error('[BNL directory]', e); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

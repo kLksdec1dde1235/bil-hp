@@ -16,8 +16,11 @@
   }
 
   function rest(table, qs) {
-    return fetch(CFG.url + '/rest/v1/' + table + '?' + qs, {
-      headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey },
+    var A = window.BNL_AUTH;   // v9: 로그인한 회원이면 회원 토큰으로 읽음
+    return (A ? A.token() : Promise.resolve(null)).then(function (tk) {
+      return fetch(CFG.url + '/rest/v1/' + table + '?' + qs, {
+        headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + (tk || CFG.anonKey) },
+      });
     }).then(function (r) {
       if (!r.ok) throw new Error(table + ' 로드 실패 (' + r.status + ')');
       return r.json();
@@ -276,10 +279,15 @@
   }
 
   function init() {
-    Promise.all([
+    var done = function () {};
+    (window.BNL_AUTH ? window.BNL_AUTH.whenAllowed() : Promise.resolve()).then(function () {
+      if (window.BNL_AUTH) done = window.BNL_AUTH.loading(document.getElementById('smContent'));
+      return Promise.all([
       rest('solution_categories', 'is_active=eq.true&order=sort_order.asc'),
       rest('solution_items', 'is_active=eq.true&order=sort_order.asc'),
-    ]).then(function (res) {
+      ]);
+    }).then(function (res) {
+      done();
       var cats = res[0] || [], items = res[1] || [];
       var byCat = {};
       items.forEach(function (it) {
@@ -294,7 +302,7 @@
       });
       boot(data);
     }).catch(function (err) {
-      console.error('[BNL] solution 로드 오류:', err);
+      done(); console.error('[BNL] solution 로드 오류:', err);
     });
   }
 

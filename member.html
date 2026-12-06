@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<meta name="robots" content="noindex,follow" />
+<meta name="description" content="비즈니스혁신연구소 회원 로그인과 회원가입." />
+<meta name="keywords" content="비즈니스혁신연구소, 생각 1%, 생각1%, 개방형 혁신" />
+<link rel="icon" href="./img/favicon.png" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="./img/favicon.png">
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="비즈니스혁신연구소" />
+<meta property="og:title" content="로그인·회원가입 | 비즈니스혁신연구소" />
+<meta property="og:description" content="비즈니스혁신연구소 회원 로그인과 회원가입." />
+<meta property="og:image" content="https://biznovalab.com/img/og-biznovlab.jpg" />
+<meta property="og:url" content="https://biznovalab.com/member.html" />
+<meta name="twitter:card" content="summary_large_image">
+<script src="./frontend/supabase-config.js"></script>
+<script src="./frontend/bnl-auth.js"></script>
+<title>로그인·회원가입 | 비즈니스혁신연구소</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link href="./css/reset.css" rel="stylesheet" type="text/css" />
+<link href="./css/style.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="menu_navi"></div>
+<script src="./menu3.js"></script>
+<script>document.documentElement.classList.add('bnl-dark')</script>
+<section id="mb" aria-label="회원">
+<style>
+#mb{--ink:#111;--sub:#4a4f57;--mute:#7d838c;--line:#e2e5ea;--point:#114ca5;container-type:inline-size;font-family:'Pretendard','Noto Sans KR',sans-serif;background:#fff;color:var(--ink);word-break:keep-all;letter-spacing:-.02em}
+#mb *{box-sizing:border-box}
+#mb{background:#f5f7fa}
+#mb .w{max-width:960px;min-height:80vh;margin:0 auto;padding:140px 20px 100px}
+#mb .w.sm{max-width:560px}
+#mb .box{background:#fff;border:1px solid var(--line)}
+#mb #mbBox>p{padding:48px}
+#mb .nm{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#mb .tag{padding:6px 14px;background:#e7eefa;color:#114ca5;font-size:14px;font-weight:700;}
+#mb .up{margin-top:24px!important;padding:18px 20px;background:#eef3fb;font-size:15px;line-height:1.65;color:#4a4f57}
+#mb .up button{display:block;margin-top:10px}
+#mb .ft{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap}
+#mb .ft .tx{color:#7d838c}
+</style>
+<div class="w"><div class="box"><div id="mbBox"><p style="font-size:16px;color:#4a4f57">불러오는 중입니다</p></div></div></div>
+<script>
+(function(){
+  var box=document.getElementById('mbBox'),n=0;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function fresh(){var d=document.createElement('div');d.id='mbBox';box.replaceWith(d);box=d;}
+  function me(){
+    var A=window.BNL_AUTH,u=A.user(); if(!u) return show('login');
+    fresh(); box.className='bnlx'; box.closest('.w').classList.add('sm'); var lv=A.level();
+    box.innerHTML='<div class="fm"><div class="nm"><div><h1 class="fh" style="margin:0">'+esc(u.name)+'님</h1><p class="fp">'+esc(u.email)+'</p></div><span class="tag">'+A.levelName(u.level)+'</span></div>'+
+      (lv===1?'<div class="up"><b>업체와 연결 문의하기</b>는 생각 1% 그룹으로 전환되어야 이용할 수 있습니다.'+(u.apply==='pending'?'<br>전환 신청을 확인하고 있습니다.':'<button type="button" class="tx" data-a="up">전환 신청하기</button>')+'</div>':'')+
+      '<form data-me novalidate><label class="f">이름<input name="name" maxlength="50" value="'+esc(u.name)+'"></label><label class="f">휴대폰<input name="phone" type="tel" maxlength="20"></label><label class="f">회사<input name="company" maxlength="80"></label><label class="f">업종·분야<input name="field" maxlength="80"></label><p class="msg" role="alert"></p><button class="bt">정보 저장</button></form>'+
+      '<div class="ft"><button type="button" class="tx" data-a="pw">비밀번호 바꾸기</button><button type="button" class="tx" data-a="out">로그아웃</button><button type="button" class="tx" data-a="del">회원 탈퇴</button></div></div>';
+    A.sync(true).then(function(m){ if(!m||!box.isConnected) return; ['name','phone','company','field'].forEach(function(k){var i=box.querySelector('[name='+k+']'); if(i&&document.activeElement!==i) i.value=m[k]||'';}); });
+    function msg(t,ok){var x=box.querySelector('.msg');x.textContent=t;x.className='msg on'+(ok?' ok':'');}
+    box.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var f=e.target,b=f.querySelector('.bt'),d={name:f.name.value.trim(),phone:f.phone.value.trim(),company:f.company.value.trim(),field:f.field.value.trim()};
+      if(!d.name) return msg('이름을 입력해 주세요.'); b.disabled=true;b.textContent='저장 중입니다';
+      A.token().then(function(t){return A.call('/rest/v1/members?id=eq.'+u.id,{method:'PATCH',token:t,body:d,prefer:'return=minimal'});}).then(function(){msg('저장했습니다.',true);A.sync(true);},function(er){msg(A.koErr(er));}).then(function(){b.disabled=false;b.textContent='정보 저장';});});
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+      if(a==='out')return A.logout(); if(a==='up')return A.open('upgrade',{why:'생각 1% 그룹 전환을 신청합니다.'}); if(a==='pw')return show('reset');
+      if(a==='del'){ if(!b._c){b._c=true;b.textContent='정말 탈퇴하려면 한 번 더 누르세요';b.style.color='#b3261e';return;}
+        var w=A.busy('탈퇴 처리 중입니다'); A.token().then(function(t){return A.call('/rest/v1/rpc/bnl_delete_me',{method:'POST',token:t,body:{}});}).then(function(){w.done('탈퇴가 완료되었습니다');A.clear();setTimeout(function(){location.replace('./index.html');},900);},function(er){w.close();msg(A.koErr(er));}); }});
+  }
+  function show(v){ fresh(); box.closest('.w').classList.remove('sm'); window.BNL_AUTH.mount(box,v,{next:''}); }
+  function route(){
+    var A=window.BNL_AUTH,h=location.hash.slice(1);
+    if(/error_description=/.test(h)){ show('find'); var x=box.querySelector('.msg'); x.textContent='링크가 만료되었습니다. 다시 요청해 주세요.'; x.className='msg on'; return; }
+    if(/access_token=/.test(h)){ var q=new URLSearchParams(h); history.replaceState(null,'',location.pathname);
+      A.adopt(q.get('access_token'),q.get('refresh_token'),+q.get('expires_in')).then(function(){ q.get('type')==='recovery'?show('reset'):me(); },function(){ show('login'); }); return; }
+    if(A.user()) return me();
+    show(/^(join|find)$/.test(h)?h:'login');
+  }
+  (function wait(){ if(window.BNL_AUTH){ route(); addEventListener('hashchange',route); } else if(n++<200) setTimeout(wait,50); })();
+})();
+</script>
+</section>
+
+<div id="footer_template"></div>
+<script src="./js/footer.js"></script>
+</body>
+</html>

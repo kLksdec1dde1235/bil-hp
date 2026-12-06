@@ -45,8 +45,8 @@
         thumb: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1000&auto=format&fit=crop'
       },
       {
-        title: '03. 성공하는 비즈니스 혁신의 4가지 형태',
-        desc : '성과로 이어진 혁신은 대부분 네 가지 유형 안에서 반복된다.',
+        title: '03. 성공하는 비즈니스 혁신의 4가지 패턴',
+        desc : '성과로 이어진 혁신은 대부분 네 가지 패턴 안에서 반복된다.',
         url  : './column-3.html',
         thumb: 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1000&auto=format&fit=crop'
       },
@@ -71,6 +71,12 @@
     ],
 
     special: [
+      {
+        title: '왜 지금 개방형 혁신인가',
+        desc : '깊이는 혼자 팔 수 있지만, 넓이는 혼자 만들 수 없다.',
+        url  : './special-column5.html',
+        thumb: './img/og-biznovlab.jpg'
+      },
     
       {
         title: '혁신의 최종 목적지는 인간과 사회의 행복이다',
@@ -160,7 +166,7 @@
       L('혁신 칼럼', PAGE_INNOVATION, { feed_key: 'innovation' }), L('확장 칼럼', PAGE_SPECIAL, { feed_key: 'special' }),
       L('혁신 사례', PAGE_CASE, { feed_key: 'case' }), L('연재 칼럼', PAGE_SERIES, { feed_key: 'series' }) ] }),
     L('혁신 광장', './community.html', { children: [
-      L('생각 1% 그룹', './community-company.html'), L('혁신 인큐베이션 랩', './innolab.html'), L('혁신 인사이트', './community-solution.html') ] }),
+      L('생각 1% 그룹 안내', './think1-guide.html'), L('생각 1% 그룹', './community-company.html'), L('혁신 인큐베이션 랩', './innolab.html'), L('혁신 인사이트', './community-solution.html'), L('혁신 성공 사례', './success-case.html'), L('혁신몰 (추후 예정)', '#soon') ] }),
     L('패밀리 사이트', '#', { children: [
       L('HTU GLOBAL', 'https://htuglobal.com/', { new_tab: true }), L('MAXQ', 'https://maxq.kr/', { new_tab: true }),
       L('건강소비자연대', 'http://hcn.or.kr/', { new_tab: true }), L('MD저널', 'https://www.mdjournal.kr/', { new_tab: true }),
@@ -229,7 +235,11 @@
 
   /* ---------- 메뉴 마크업 생성 (PC 상단 · 라이트 패널 · 전체 메뉴 · 모바일) ---------- */
   function vis(it, k) { return it[k] !== false; }
-  function aAttr(it) { return ' href="' + esc(it.href || '#') + '"' + (it.new_tab ? ' target="_blank" rel="noopener"' : ''); }
+  /* 링크를 #soon 으로 두면 '준비 중' 메뉴가 되어 눌리지 않습니다 (예: 혁신몰) */
+  function aAttr(it) {
+    if (it.href === '#soon') return ' class="bnl-soon" aria-disabled="true" tabindex="-1"';
+    return ' href="' + esc(it.href || '#') + '"' + (it.new_tab ? ' target="_blank" rel="noopener"' : '');
+  }
   function isFeed(c) { return !!(c.feed_key && FEED_CATS.some(function (f) { return f.key === c.feed_key; })); }
   function feedOf(t) { const k = (t.children || []).find(isFeed); return k ? k.feed_key : ''; }
   function listOf(t) {
@@ -823,6 +833,7 @@
       </nav>
 
       <div class="actions">
+        <div data-bnl-auth></div>
         <button class="globeBtn" type="button" aria-label="언어">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#0b1220" stroke-width="1.7"/><path d="M3 12h18M12 3c3.5 3.8 3.5 13.2 0 18M12 3c-3.5 3.8-3.5 13.2 0 18" fill="none" stroke="#0b1220" stroke-width="1.2"/></svg>
         </button>
@@ -893,6 +904,7 @@
     </div>
 
     <nav class="mnav" aria-label="모바일 내비게이션">
+      <div data-bnl-auth></div>
       ${mobileHTML()}
     </nav>
   </aside>
@@ -1397,6 +1409,13 @@
     setTimeout(ensureFeed, 0);
   }
 
+  // v9: 회원(로그인·접근 권한) 모듈
+  if (!window.BNL_AUTH && !document.querySelector('script[src*="bnl-auth.js"]')) {
+    const s = document.createElement('script');
+    s.src = './frontend/bnl-auth.js';
+    document.head.appendChild(s);
+  }
+
   // 3) mount 함수: 저장해 둔(또는 기본) 메뉴를 먼저 그리고, 관리자 데이터가 오면 바뀐 경우에만 다시 그림
   function mountMenu() {
     const mount = document.getElementById('menu_navi');
@@ -1412,6 +1431,7 @@
       feedPromise = null;
       mount.innerHTML = headerTemplate();
       initNbbioMenu(mount.querySelector('#nbbioHeaderLocal'));
+      if (window.BNL_AUTH) window.BNL_AUTH.header();
     }
     draw(BNL.cached());
     BNL.ready.then(function (d) { if (d) draw(d); runPageHooks(d); });
