@@ -198,11 +198,11 @@
   '#bnlBusy .br i.mv{background:linear-gradient(90deg,#114ca5 0%,#114ca5 35%,#6f9be0 50%,#114ca5 65%);background-size:200% 100%;animation:bnlmv 1.1s linear infinite}@keyframes bnlmv{from{background-position:200% 0}to{background-position:0 0}}' +
   '.bnlLoad{display:flex;align-items:center;justify-content:center;gap:12px;padding:70px 20px;font:600 16px Pretendard,"Noto Sans KR",sans-serif;color:#4a4f57}.bnlLoad::before{content:"";width:22px;height:22px;border:3px solid #d5dae2;border-top-color:#114ca5;border-radius:50%;animation:bnlsp .8s linear infinite}@keyframes bnlsp{to{transform:rotate(360deg)}}' +
   /* 잠금 화면 */
-  'html.bnl-locked body>*:not(#menu_navi):not(#footer_template):not(#bnlGate):not(#bnlModal):not(#bnlBusy):not(#nhnHeroSlider):not(.sub-visual__wrap){display:none!important}' +
-  '#bnlGate{position:relative;background:#f5f7fa;overflow:hidden;padding:clamp(120px,14vw,170px) 20px clamp(80px,9vw,130px)}' +
+  'html.bnl-locked body>*:not(#menu_navi):not(#footer_template):not(#bnlGate):not(#bnlModal):not(#bnlBusy){display:none!important}' +
+  '#bnlGate{position:relative;background:#f5f7fa;overflow:hidden;display:flex;align-items:center;min-height:100vh;min-height:100svh;padding:120px 20px 72px}' +
   '#bnlGate .gh{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;max-width:1280px;margin:0 auto;padding:60px 20px;filter:blur(7px);opacity:.75}#bnlGate .gh i{display:block;height:300px;background:linear-gradient(#cdd8ea 62%,#fff 62%);border:1px solid #dfe5ee}#bnlGate .gh i:nth-child(3n){background:linear-gradient(#b9c9e3 62%,#fff 62%)}' +
   '@media(max-width:760px){#bnlGate .gh{grid-template-columns:1fr 1fr}}' +
-  '#bnlGate .gc{position:relative;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;box-shadow:0 24px 60px -24px rgba(17,40,80,.3)}' +
+  '#bnlGate .gc{position:relative;width:100%;max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;box-shadow:0 24px 60px -24px rgba(17,40,80,.3)}' +
   '#bnlGate .gl{padding:clamp(30px,5vw,54px)}#bnlGate .gl h2{font-size:clamp(25px,3vw,34px);font-weight:700;line-height:1.4}#bnlGate .gl h2 b{color:var(--p);font-weight:700}' +
   '#bnlGate .gl ul{margin-top:24px;border-top:1px solid var(--line)}#bnlGate .gl li{padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;color:var(--sub)}' +
   '#bnlGate .gr{padding:clamp(28px,4vw,44px);background:#0f2a57;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:12px}#bnlGate .gr strong{font-size:20px;font-weight:700;line-height:1.45}#bnlGate .gr p{font-size:15px;color:#c9d6ec;margin-bottom:10px}' +
@@ -389,7 +389,7 @@
     }
     style(); locked = true; document.documentElement.classList.add('bnl-locked');
     if (!document.body) return;
-    document.documentElement.classList.toggle('bnl-dark', !document.querySelector('#nhnHeroSlider,.sub-visual__wrap'));   // 상단 이미지가 없으면 메뉴 배경을 어둡게
+    document.documentElement.classList.add('bnl-dark');   // 상단 이미지까지 가리므로 메뉴 배경을 어둡게
     var need = ruleOf(p), c = GATE_COPY[ruleKey(p)] || { t: '이 글은<br><b>' + (need === 'member' ? '회원에게만' : LV_NAME[need] + '에게만') + ' 공개</b>합니다', d: ['혁신 칼럼과 실제 기업 사례', '혁신 광장의 프로젝트와 인사이트', '분야별 생각 1% 업체 정보'] };
     var sig = p + need + level() + (S ? S.user.apply + S.user.status : ''); if (sig === gateSig && document.getElementById('bnlGate')) return; gateSig = sig;
     var r;

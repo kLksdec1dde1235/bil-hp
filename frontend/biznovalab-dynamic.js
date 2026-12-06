@@ -366,7 +366,9 @@
   function boot() {
     // HERO (페이지별 슬라이드만 로드)
     var heroKey = detectHeroKey();
-    rest('hero_slides', 'page_key=eq.' + encodeURIComponent(heroKey) + '&is_active=eq.true&order=sort_order.asc')
+    // v9: 회원 전용 페이지는 볼 수 있게 된 뒤에 인트로 슬라이드를 불러옴
+    (window.BNL_AUTH ? window.BNL_AUTH.whenAllowed() : Promise.resolve())
+      .then(function () { return rest('hero_slides', 'page_key=eq.' + encodeURIComponent(heroKey) + '&is_active=eq.true&order=sort_order.asc'); })
       .then(renderHero)
       .catch(function (e) { console.error('[BNL hero]', e); });
 
