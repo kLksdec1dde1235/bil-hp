@@ -330,17 +330,18 @@
       }).catch(function (er) { fm._busy = false; btn.disabled = false; b.close(); msg(koErr(er)); });
     });
   }
+  function memberUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html'; }
   var ACT = {
     login: function (d) { return call('/auth/v1/token?grant_type=password', { body: { email: d.email, password: d.password } }).then(function (j) { saveFrom(j); ls('bnl_me', null); }); },
     join: function (d) {
-      return call('/auth/v1/signup', { body: { email: d.email, password: d.password, data: { name: d.name, phone: d.phone || '', field: d.field || '', biz_type: d.biz_type || 'etc', marketing_ok: d.marketing ? 'true' : '' } } }).then(function (j) {
+      return call('/auth/v1/signup?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email, password: d.password, data: { name: d.name, phone: d.phone || '', field: d.field || '', biz_type: d.biz_type || 'etc', marketing_ok: d.marketing ? 'true' : '' } } }).then(function (j) {
         if (j && j.access_token) { saveFrom(j); return; }
         var u = j && (j.user || j);
         if (u && Array.isArray(u.identities) && !u.identities.length) { var e = new Error('already'); e.code = 'user_already_exists'; throw e; }
-        return { msg: '가입 확인 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝납니다.' };
+        return { msg: d.email + ' 주소로 확인 메일을 보냈습니다. 메일의 [가입 완료하기]를 누르면 바로 이용할 수 있습니다. 메일이 안 보이면 스팸함도 확인해 주세요.' };
       });
     },
-    find: function (d) { return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html'), { body: { email: d.email } }).then(function () { return { msg: '메일을 보냈습니다. 메일의 링크를 눌러 새 비밀번호를 만들어 주세요.' }; }); },
+    find: function (d) { return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email } }).then(function () { return { msg: '메일을 보냈습니다. 메일의 링크를 눌러 새 비밀번호를 만들어 주세요.' }; }); },
     reset: function (d) { return token().then(function (t) { if (!t) throw new Error('링크가 만료되었습니다. 비밀번호 찾기를 다시 해 주세요.'); return call('/auth/v1/user', { method: 'PUT', token: t, body: { password: d.password } }); }).then(function () {}); },
     apply: function (d) { return token().then(function (t) { return call('/rest/v1/rpc/bnl_apply_think1', { token: t, body: { reason: d.reason } }); }).then(function () { if (S) { S.user.apply = 'pending'; ls(S_KEY, S); emit(); } return { msg: '전환 신청이 접수되었습니다. 검토 후 안내해 드립니다.' }; }); },
     connect: function (d, o) { return token().then(function (t) { return call('/rest/v1/connect_requests', { token: t, prefer: 'return=minimal', body: { company_id: String(o.id || ''), company_name: o.name, message: d.message } }); }).then(function () { return { msg: '문의를 보냈습니다. 연구소에서 확인 후 연락드리겠습니다.' }; }); }
@@ -447,6 +448,8 @@
   };
 
   /* ───────── 시작 ───────── */
+  /* 메일 링크가 다른 페이지로 열려도 회원 페이지에서 마무리 */
+  if (curPage() !== 'member.html' && /^#(access_token=|error=|error_code=)/.test(location.hash) && /access_token=|error_description=/.test(location.hash)) { location.replace('./member.html' + location.hash); return; }
   subs.push(gate, header);
   if (!can(curPage())) { style(); document.documentElement.classList.add('bnl-locked'); locked = true; }   // 본문이 그려지기 전에 먼저 잠금
   function boot() { gate(); header(); syncRules(); syncMe(); }
