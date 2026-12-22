@@ -1070,14 +1070,19 @@
       feedGroups.push(g);
 
       const show = () => { clearTimeout(g.timer); ensureFeed(); box.classList.add('is-open'); };
-      const hide = () => { clearTimeout(g.timer); g.timer = setTimeout(() => box.classList.remove('is-open'), 160); };
+      const hide = () => { clearTimeout(g.timer); g.timer = setTimeout(() => box.classList.remove('is-open'), 350); };
 
+      /* 한 번 열린 칼럼 목록은 패널 안에서 마우스를 어디로 움직여도 유지.
+         (칼럼 메뉴 → 아래 카드로 대각선 이동하며 다른 메뉴·빈 공간을 지나가도 닫히지 않음)
+         패널 밖으로 완전히 나갈 때만 닫힘 */
       [group, box].forEach(el => {
         if (!el) return;
         el.addEventListener('mouseenter', show);
-        el.addEventListener('mouseleave', hide);
         el.addEventListener('focusin', show);
       });
+      scope.addEventListener('mouseenter', () => clearTimeout(g.timer));
+      scope.addEventListener('mouseleave', hide);
+      scope.addEventListener('focusout', (e) => { if (!scope.contains(e.relatedTarget)) hide(); });
 
       scope.querySelectorAll('[data-cf-cat]').forEach(link => {
         const apply = () => { show(); setFeedCat(box, link.dataset.cfCat); };
@@ -1107,7 +1112,7 @@
     const delayedCloseLite = () => {
       if (!megalite) return;
       clearTimeout(liteTimer);
-      liteTimer = setTimeout(closeLite, 120);
+      liteTimer = setTimeout(closeLite, 260);
     };
 
     if (gnb && megalite) {
