@@ -418,6 +418,12 @@
     const add = items.filter(function (c) { return !have[stripDot(c.url || c.file_path)]; });
     if (!add.length) return;
     const sample = box.querySelector('a.h-banner');
+    /* '더보기'로 접혀 있는 목록이면 새 카드도 접힌 상태로 넣고, 더보기를 누를 때 함께 펼침 */
+    const moreBtn = document.getElementById('h-load-more-btn');
+    const folded = !!box.querySelector('a.h-banner.h-hidden') && moreBtn && !moreBtn.classList.contains('is-hidden') && !moreBtn.hidden;
+    const numOf = function (a) { const c = byFile[stripDot(a.getAttribute('href'))]; return c && c.number != null ? Number(c.number) : null; };
+    const revealLater = [];
+    add.sort(function (a, b) { return (a.number == null ? 1e9 : a.number) - (b.number == null ? 1e9 : b.number); });
     add.forEach(function (c, i) {
       let card;
       if (sample) {
@@ -436,12 +442,39 @@
       card.setAttribute('aria-label', c.title + '(으)로 이동');
       const q = function (sel) { return card.querySelector(sel); };
       if (q('.h-num')) q('.h-num').textContent = n;
-      if (q('.h-dummy-title')) q('.h-dummy-title').textContent = (sample && !q('.h-num') ? n + '. ' : '') + c.title;
+      /* 제목 앞의 "7편." 같은 회차 표기는 번호와 겹치지 않게 뺌 */
+      const cleanTitle = String(c.title || '').replace(/^\s*\d+\s*편\s*[.:·)\-]?\s*/, '');
+      if (q('.h-dummy-title')) q('.h-dummy-title').textContent = (sample && !q('.h-num') ? n + '. ' : '') + cleanTitle;
       if (q('.h-banner-text')) q('.h-banner-text').textContent = c.description || c.subtitle || '';
       if (q('.h-cat')) { if (c.series || c.subtitle) q('.h-cat').textContent = c.series || ''; else q('.h-cat').remove(); }
       if (goodThumb(c.thumb)) { card.setAttribute('data-thumb', c.thumb); card.style.setProperty('--h-bg', 'url("' + String(c.thumb).replace(/"/g, '%22') + '")'); }
-      box.appendChild(card);
+      /* 회차 순서 자리에 끼워 넣기 (예: 1·2·3 … 6 다음에 7) */
+      let before = null;
+      if (c.number != null) {
+        box.querySelectorAll('a.h-banner').forEach(function (a) {
+          if (before) return;
+          const k = numOf(a);
+          if (k != null && k > Number(c.number)) before = a;
+        });
+      }
+      /* 접힌 카드 뒤에 오는 카드는 같이 접어 둠 */
+      const after = before ? before.previousElementSibling : box.lastElementChild;
+      const hideIt = folded && (box.querySelector('a.h-banner.h-hidden') && (!before || before.classList.contains('h-hidden') || (after && after.classList && after.classList.contains('h-hidden'))));
+      if (hideIt) { card.classList.add('h-hidden'); card.style.display = 'none'; card.style.opacity = '0'; card.style.transform = 'translateY(30px)'; revealLater.push(card); }
+      if (before) box.insertBefore(card, before); else box.appendChild(card);
     });
+    if (revealLater.length && moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        const base = box.querySelectorAll('a.h-banner.h-hidden').length;
+        revealLater.forEach(function (item, i) {
+          setTimeout(function () {
+            item.style.display = 'flex';
+            void item.offsetHeight;
+            setTimeout(function () { item.style.opacity = '1'; item.style.transform = 'translateY(0)'; }, 40);
+          }, (base + i) * 150);
+        });
+      });
+    }
     box.style.display = '';
     const empty = document.getElementById('sr-empty');
     if (empty) empty.hidden = true;
@@ -511,9 +544,24 @@
     if (feedPromise) return feedPromise;
     if (Array.isArray(FEED_CFG.data)) { feedPromise = Promise.resolve(groupItems(FEED_CFG.data)); return feedPromise; }
     feedPromise = BNL.ready.then(function (d) {
-      const rows = (d && Array.isArray(d.columns)) ? d.columns.slice().reverse().map(function (c) {
-        return { title: c.title, desc: c.description, url: c.url || ('./' + c.file_path), thumb: c.thumb, date: c.published_at, category: c.category_key };
-      }) : [];
+      /* 혁신 칼럼(목록 column.html)은 1편부터, 나머지 칼럼은 최신 글부터 */
+      const ascCats = {};
+      ((d && d.categories) || []).forEach(function (c) {
+        if (stripDot(c.list_page) === 'column.html' || /혁신\s*칼럼/.test(c.label || '')) ascCats[c.key] = true;
+      });
+      const cols = (d && Array.isArray(d.columns)) ? d.columns : [];
+      const keys = [];
+      cols.forEach(function (c) { if (keys.indexOf(c.category_key) < 0) keys.push(c.category_key); });
+      const rows = [];
+      keys.forEach(function (k) {
+        let list = cols.filter(function (c) { return c.category_key === k; });
+        list = ascCats[k]
+          ? list.slice().sort(function (a, b) { return (a.number == null ? 1e9 : a.number) - (b.number == null ? 1e9 : b.number); })
+          : list.slice().reverse();
+        list.forEach(function (c) {
+          rows.push({ title: c.title, desc: c.description, url: c.url || ('./' + c.file_path), thumb: c.thumb, date: c.published_at, category: c.category_key });
+        });
+      });
       return groupItems(rows);
     }).catch(function () { return groupItems([]); });
     return feedPromise;
