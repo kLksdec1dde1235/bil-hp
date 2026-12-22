@@ -36,37 +36,37 @@
         title: '01. 이 시대에 혁신은 선택이 아닌 생존이다',
         desc : '열심히 하는데 결과가 줄어든다면, 노력의 문제가 아니라 비즈니스의 룰이 바뀐 것일 수 있다.',
         url  : './column-1.html',
-        thumb: 'https://images.unsplash.com/photo-1511174511562-5f7f18b874f8?q=80&w=1000&auto=format&fit=crop'
+        thumb: './img/column1-1.jpg'
       },
       {
         title: '02. 혁신을 위해 꼭 알아야 할 비즈니스의 본질',
         desc : '시대가 바뀌고 기술이 바뀌어도 비즈니스의 본질은 단 한 번도 바뀐 적이 없다.',
         url  : './column-2.html',
-        thumb: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1000&auto=format&fit=crop'
+        thumb: './img/business.jpg'
       },
       {
         title: '03. 성공하는 비즈니스 혁신의 4가지 패턴',
         desc : '성과로 이어진 혁신은 대부분 네 가지 패턴 안에서 반복된다.',
         url  : './column-3.html',
-        thumb: 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1000&auto=format&fit=crop'
+        thumb: './img/column3-1.jpg'
       },
       {
         title: '04. 혁신을 위한 진정한 비즈니스의 흐름은 어떻게 읽어내는가?',
         desc : '혁신을 위한 가장 중요한 능력은 시대의 바람을 읽어내는 힘이다.',
         url  : './column-4.html',
-        thumb: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=1000&auto=format&fit=crop'
+        thumb: './img/column4-1.jpg'
       },
       {
         title: '05. 혁신은 아무나 못한다',
         desc : '왜 혁신은 늘 소수의 선택으로 남을까? 혁신을 가로막는 구조적인 장벽이 존재한다.',
         url  : './column-5.html',
-        thumb: 'https://biznovalab.com/img/column5-2.jpg'
+        thumb: './img/column5-1.jpg'
       },
       {
         title: '06. 혁신은 개인적이지만, 이뤄내는 것은 함께',
         desc : '혁신의 출발은 개인이지만 완주는 시스템과 팀이 만든다.',
         url  : './column-6.html',
-        thumb: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1000&auto=format&fit=crop'
+        thumb: './img/solution-3-3.jpg'
       }
     ],
 
@@ -82,7 +82,7 @@
         title: '혁신의 최종 목적지는 인간과 사회의 행복이다',
         desc : '혁신의 본질은 기술 그 자체에 있지 않다.',
         url  : './special-column2.html',
-        thumb: './img/2-4.jpg'
+        thumb: './img/fm.jpg'
       },
       {
         title: '비즈니스 성공의 6가지 요소',
@@ -116,19 +116,19 @@
         title: '04. 빅블러 시대, 경계가 무너지는 혁신',
         desc : '이어폰 · 보청기 · 안경이 ‘더 잘 듣고 싶다’는 하나의 고객문제로 모이다.',
         url  : './case-column4.html',
-        thumb: './img/case-9.jpg'
+        thumb: './img/case-2.jpg'
       },
       {
         title: '05. 작은 연결이 나라를 바꾼다',
         desc : '확정일자와 색깔 유도선. 연결 하나로 국가의 사회적 비용을 줄인 두 혁신.',
         url  : './case-column5.html',
-        thumb: './img/case-4.jpg'
+        thumb: './img/case-13.jpg'
       },
       {
         title: '06. 제품을 혁신하지 말고 문제를 혁신하라',
         desc : '수영용 샴푸 스타트업 마케마케. 샴푸가 아니라 ‘워터 스트레스’라는 새로운 문제를 정의하다.',
         url  : './case-column6.html',
-        thumb: './img/case-14.jpg'
+        thumb: 'https://image.edaily.co.kr/images/photo/files/NP/S/2025/09/PS25092200526.jpg'
       },
       {
         title: '07. 환율을 혁신한 것이 아니라 금융의 국경을 허물다',
@@ -141,6 +141,30 @@
         desc : '“설계기업이 반드시 공장까지 가져야 하는가?” 질문 하나로 팹리스 시대를 연 모리스 창의 TSMC.',
         url  : './case-column8.html',
         thumb: './img/case-9.jpg'
+      },
+      {
+        title: '09. 전문성은 깊게, 비즈니스 영토는 넓게',
+        desc : '종합여행사가 되는 대신 전문여행기업을 하나 더 만드는 방식으로 성장한 로뎀투어 유재호 대표.',
+        url  : './case-column9.html',
+        thumb: './img/case-11.jpg'
+      },
+      {
+        title: '10. 나무를 살리는 방제에서 숲을 살리는 혁신으로',
+        desc : '방제의 목적을 숲 전체의 생존으로 다시 정의해 피해 면적을 46.9% 줄인 에스토니아의 공공혁신.',
+        url  : './case-column10.html',
+        thumb: './img/case-12.jpg'
+      },
+      {
+        title: '11. 나이 듦을 상실에서 설렘으로 바꾸다',
+        desc : '여행상품이 아니라 함께 여행할 사람을 제공한 에이지테크 소셜벤처 시놀(SINOR)의 문제의 재정의.',
+        url  : './case-column11.html',
+        thumb: './img/case-13.jpg'
+      },
+      {
+        title: '12. 네 명의 창업자는 어떻게 하나의 팀이 되었나',
+        desc : '새우젓 유통에서 AI 에이전트까지, 아이템보다 팀을 먼저 만든 피클(Pickle) 창업팀의 해법의 전환.',
+        url  : './case-column12.html',
+        thumb: './img/case-18.jpg'
       }
     ],
 
@@ -369,6 +393,9 @@
     document.querySelectorAll('.series-nav, .next-preview').forEach(function (el) { el.style.display = 'none'; });
   }
 
+  /* 사이트 기본 공유 이미지(로고 카드)는 목록 카드 썸네일로 쓰지 않음 */
+  function goodThumb(u) { return !!u && !/og-biznovlab\.(jpe?g|png)/i.test(String(u)); }
+
   function listHook(d) {
     const file = curFile();
     const cat = (d.categories || []).find(function (c) { return stripDot(c.list_page) === file; });
@@ -376,7 +403,18 @@
     if (!cat || !box) return;
     const items = d.columns.filter(function (c) { return c.category_key === cat.key; });
     const have = {};
-    box.querySelectorAll('a.h-banner').forEach(function (a) { have[stripDot(a.getAttribute('href'))] = true; });
+    /* 이미 있는 카드도 관리자에 등록된 각 칼럼의 썸네일(= 칼럼의 공유 썸네일)로 맞춤 */
+    const byFile = {};
+    d.columns.forEach(function (c) { byFile[stripDot(c.url || c.file_path)] = c; });
+    box.querySelectorAll('a.h-banner').forEach(function (a) {
+      const key = stripDot(a.getAttribute('href'));
+      have[key] = true;
+      const c = byFile[key];
+      if (c && goodThumb(c.thumb)) {
+        a.setAttribute('data-thumb', c.thumb);
+        a.style.setProperty('--h-bg', 'url("' + String(c.thumb).replace(/"/g, '%22') + '")');
+      }
+    });
     const add = items.filter(function (c) { return !have[stripDot(c.url || c.file_path)]; });
     if (!add.length) return;
     const sample = box.querySelector('a.h-banner');
@@ -401,7 +439,7 @@
       if (q('.h-dummy-title')) q('.h-dummy-title').textContent = (sample && !q('.h-num') ? n + '. ' : '') + c.title;
       if (q('.h-banner-text')) q('.h-banner-text').textContent = c.description || c.subtitle || '';
       if (q('.h-cat')) { if (c.series || c.subtitle) q('.h-cat').textContent = c.series || ''; else q('.h-cat').remove(); }
-      if (c.thumb) { card.setAttribute('data-thumb', c.thumb); card.style.setProperty('--h-bg', 'url("' + String(c.thumb).replace(/"/g, '%22') + '")'); }
+      if (goodThumb(c.thumb)) { card.setAttribute('data-thumb', c.thumb); card.style.setProperty('--h-bg', 'url("' + String(c.thumb).replace(/"/g, '%22') + '")'); }
       box.appendChild(card);
     });
     box.style.display = '';
