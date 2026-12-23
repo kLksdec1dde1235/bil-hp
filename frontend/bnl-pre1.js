@@ -92,6 +92,7 @@
       T('offer', '생각 1% 사업자에게 줄 수 있는 것', '새로운 시선, 기술, 시간 등 내가 보탤 수 있는 것을 적어 주세요.', { area: 1 }) + T('want', '만나고 싶은 사업자', '어떤 업종의 대표와 무엇을 함께해 보고 싶은지 적어 주세요.', { area: 1 }) +
       '<p class="cap">함께할 수 있는 방식 <small>선택</small></p>' + opts('ways', WAYS, p.ways, 'checkbox') +
       '<label class="f" style="margin-top:22px">나를 보여 주는 링크 <small>선택, 한 줄에 하나씩 3개까지</small><textarea name="links" style="min-height:84px" placeholder="https://">' + esc((p.links || []).join('\n')) + '</textarea></label></fieldset>' +
+      (isNew ? '<label class="f" style="margin-top:22px" data-refbox>추천인 코드 <small>선택</small><input name="ref_code" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><small class="refst" role="status" style="display:block;margin:6px 0 0">추천인이 없으면 비워 두세요.</small></label>' : '') +
       '<div style="padding-top:22px"><label class="ck"><input type="checkbox" name="is_open"' + (p.is_open === false ? '' : ' checked') + '><span>그룹 페이지에 내 프로필을 보여 줍니다. <span style="color:var(--mute)">끄면 나만 볼 수 있습니다.</span></span></label>' +
       '<label class="ck"><input type="checkbox" name="agree"' + (isNew ? '' : ' checked') + '><span>(필수) 위 내용과 사진을 사이트 회원에게 공개하는 데 동의합니다. 전화번호와 이메일은 공개되지 않으며, 언제든 숨기거나 삭제할 수 있습니다. <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label></div>' +
       '<p class="ms" role="alert"></p><div class="ft"><button class="b" type="submit">' + (isNew ? '프로필 보내기' : '저장하기') + '</button>' + (isNew ? '' : '<button type="button" class="b ln" data-del>프로필 삭제</button>') + '</div></form>';
@@ -123,6 +124,7 @@
       function drawPic() { $('[data-pic]', d).innerHTML = pic({ name: f.elements.name.value, photo: f._photo }); $('[data-nopic]', d).hidden = !f._photo; }
       function say(t, ok) { ms.textContent = t; ms.className = 'ms on' + (ok ? ' ok' : ''); }
       drawPic();
+      if (f.elements.ref_code && window.BNL_REF) window.BNL_REF.field(f.elements.ref_code, $('.refst', f));
       var tm; function keep() { if (!isNew) return; clearTimeout(tm); tm = setTimeout(function () { var x = read(f); delete x.agree; ls(DRAFT, x); }, 400); }
       f.addEventListener('input', function () { if (!ms.classList.contains('ok')) ms.className = 'ms'; keep(); });
       f.addEventListener('change', function (e) {
@@ -135,7 +137,11 @@
         e.preventDefault(); var x = read(f), bad = check(x), b = $('[type=submit]', f);
         if (bad) { say(bad[1]); var el = f.querySelector('[name="' + bad[0] + '"]'); el.focus({ preventScroll: true }); (el.closest('.op,.f,.ck') || el).scrollIntoView({ block: 'center' }); return; }
         b.disabled = true; b.textContent = '저장하고 있습니다';
+        var R = window.BNL_REF, ri = f.elements.ref_code, rf = isNew && ri && R ? R.value(ri) : null;
         rpc('bnl_pre1_save', { p: x }).then(function (r) {
+          if (rf && rf.code) { if (R.remember) R.remember(rf.code); return rpc('bnl_pre1_ref', { p_code: rf.code, p_source: rf.source }).catch(function (er) { console.warn('[추천인]', er.message); }).then(function () { return r; }); }   // 추천인 저장이 안 돼도 신청은 유지
+          return r;
+        }).then(function (r) {
           clearTimeout(tm); ls(DRAFT, null); me = r; meKnown = true; d.close(); mine(); if ($('#p1List')) load(true);
           done(isNew);
         }).catch(function (er) { b.disabled = false; b.textContent = isNew ? '프로필 보내기' : '저장하기'; say(koErr(er)); });

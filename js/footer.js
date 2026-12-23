@@ -1,4 +1,4 @@
-/* footer.js (v7) — 메뉴(관리자 [메뉴·푸터])와 같은 데이터로 푸터 열을 자동 구성합니다. */
+/* footer.js (v17) — 메뉴(관리자 [메뉴·푸터])와 같은 데이터로 푸터 열을 자동 구성합니다. */
 (function () {
   const mount = document.getElementById('footer_template');
   if (!mount) return;
@@ -94,6 +94,7 @@
           <li><a href="./ceo-profile.html">대표 소개</a></li>
           <li><a href="./vision.html">비전 & 철학</a></li>
           <li><a href="./history.html">연혁</a></li>
+          
         </ul>
       </div>
 
@@ -106,7 +107,7 @@
           <li><a href="./series-column.html">연재 칼럼</a></li>
         </ul>
       </div>
-
+      
       <div class="col">
         <h4>혁신 광장</h4>
         <ul>
@@ -114,7 +115,6 @@
           <li><a href="./community-company.html">생각 1% 그룹</a></li>
           <li><a href="./innolab.html">혁신 인큐베이션 랩</a></li>
           <li><a href="./community-solution.html">혁신 인사이트</a></li>
-          <li><a href="./success-case.html">혁신 성공 사례</a></li>
           <li><span style="opacity:.5;font-size:.92rem">혁신몰 (추후 예정)</span></li>
         </ul>
       </div>
@@ -122,11 +122,11 @@
       <div class="col">
         <h4>패밀리 사이트</h4>
         <ul>
-          <li><a href="https://htuglobal.com">HTU GLOBAL</a></li>
-          <li><a href="https://maxq.kr/">MAXQ</a></li>
-          <li><a href="http://hcn.or.kr/">건강소비자연대</a></li>
-          <li><a href="https://www.mdjournal.kr/">MD저널</a></li>
-          <li><a href="https://endo365.kr/">ENDO저널</a></li>
+         <li><a href="https://htuglobal.com">HTU GLOBAL</a></li>
+              <li><a href="https://maxq.kr/">MAXQ</a></li>
+              <li><a href="http://hcn.or.kr/">건강소비자연대</a></li>
+              <li><a href="https://www.mdjournal.kr/">MD저널</a></li>
+                   <li><a href="https://endo365.kr/">ENDO저널</a></li>
           <li><a href="https://www.dangnyoshinmun.co.kr/">당뇨신문</a></li>
         </ul>
       </div>
@@ -134,7 +134,7 @@
       <div class="col">
         <h4>오시는 길</h4>
         <ul>
-          <li><a href="./location.html">오시는 길</a></li>
+        <li><a href="./location.html">오시는 길</a></li>
         </ul>
       </div>
     </div>
@@ -146,31 +146,38 @@
           data-ceo="강영수"
           data-corpno="110-230-129994"
           data-bizno="HTU [헬스투유]">
+
           <span class="corpName" id="corpName">비즈니스 혁신 연구소</span>
           <span class="corpMeta">
             <span class="sep">·</span>
-            <!-- <span class="meta">회사명 : <b id="bizNo">HTU [헬스투유]</b></span>
+          <!--  <span class="meta">회사명 : <b id="bizNo">HTU [헬스투유]</b></span>
             <span class="sep">·</span>
             <span class="meta">법인 : <b id="corpNo">110-230-129994</b></span>
             <span class="sep">·</span> -->
             <span class="meta">대표 : <b id="corpCEO">강영수</b></span>
           </span>
         </div>
+
         <div class="policies">
           <a href="./privacy.html">개인정보처리방침</a>
           <a href="./terms.html">이용약관</a>
         </div>
+
         <div class="copy">
           COPYRIGHT © 2026 BUSINESS INNOVATION LAB<br>
           ALL RIGHTS RESERVED
         </div>
       </div>
+
+
     </div>
   </div>
 </section>
 `;
 
-  /* ======================= 데이터 자동 치환 ======================= */
+  /* =======================
+     데이터 자동 치환
+     ======================= */
   const root = mount.querySelector('.corpLine');
   if (!root) return;
 
@@ -187,6 +194,7 @@
     if (el) el.textContent = value;
   });
 })();
+
 
 /* ═════════ v7: 관리자 데이터로 푸터 다시 그리기 ═════════
    · 메뉴 중 '푸터 노출'을 켠 항목이 열로 만들어집니다.
@@ -267,4 +275,16 @@
 (function () {
   if (window.BNL_REF || document.querySelector('script[src*="bnl-referral.js"]')) return;
   var s = document.createElement('script'); s.src = './frontend/bnl-referral.js'; document.body.appendChild(s);
+})();
+
+/* v11: 방문 분석 (frontend/bnl-analytics.js) */
+(function () {
+  if (window.BNL_STATS || document.querySelector('script[src*="bnl-analytics.js"]')) return;
+  var s = document.createElement('script'); s.src = './frontend/bnl-analytics.js'; document.body.appendChild(s);
+})();
+
+/* v17: 메인 화면의 혁신 칼럼 카드를 칼럼 목록(column.html)과 똑같이 맞춤 */
+(function () {
+  if (!/(^|\/)(index\.html)?$/.test(location.pathname) || document.querySelector('script[src*="bnl-home-columns.js"]')) return;
+  var s = document.createElement('script'); s.src = './frontend/bnl-home-columns.js'; document.body.appendChild(s);
 })();

@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   bnl-auth.js (v9) — 사이트 회원: 로그인 · 회원가입 · 등급 · 페이지 접근 제한
+   bnl-auth.js (v17) — 사이트 회원: 로그인 · 회원가입(이메일 코드 인증) · 아이디/비밀번호 찾기 · 등급 · 접근 제한
    · 라이브러리 없이 Supabase Auth 를 바로 호출합니다(가볍고 빠름).
    · 연결 정보는 ./frontend/supabase-config.js 를 그대로 씁니다.
    · 메뉴별 권한은 관리자 [회원·접근 권한]에서 바꿉니다(page_access 테이블).
@@ -21,7 +21,7 @@
     'innolab.html': { t: '지금 만들어지고 있는 혁신을<br><b>회원에게만 공개</b>합니다', d: ['이업종과 기술이 만난 프로젝트', '프로젝트별 융합 방식과 결과', '현재 진행 단계'] },
     'community-solution.html': { t: '혁신 기업의 해법을<br><b>회원에게만 공개</b>합니다', d: ['기업들의 혁신 사례 분석', '분야별 솔루션과 인사이트', '내 사업에 대입할 수 있는 아이디어'] }
   };
-  var S_KEY = 'bnl_session', R_KEY = 'bnl_rules';
+  var S_KEY = 'bnl_session', R_KEY = 'bnl_rules', C_KEY = 'bnl_code';   // C_KEY: 코드 인증을 하다 창이 닫혀도 이어서 하도록 이메일만 기억
 
   function ls(k, v) {
     try {
@@ -78,7 +78,9 @@
     var m = (e && (e.code + ' ' + e.message)) || '';
     if (e && (e.network || e.name === 'AbortError')) return '서버와 연결되지 않았습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
     if (/invalid_credentials|invalid login/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
-    if (/email_not_confirmed/i.test(m)) return '가입하신 이메일로 보낸 확인 링크를 먼저 눌러 주세요.';
+    if (/email_not_confirmed/i.test(m)) return '이메일 인증이 아직 끝나지 않았습니다. 메일로 받은 코드를 입력해 주세요.';
+    if (/otp_expired|token has expired|invalid.*(otp|token)/i.test(m)) return '코드가 맞지 않거나 시간이 지났습니다. 가장 최근 메일의 코드를 확인해 주세요.';
+    if (/error sending|smtp/i.test(m)) return '인증 메일을 보내지 못했습니다. 잠시 뒤 다시 시도하거나 연구소로 문의해 주세요.';
     if (/already|user_already_exists/i.test(m)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
     if (/weak_password|at least/i.test(m)) return '비밀번호를 더 길게(8자 이상) 만들어 주세요.';
     if (/same_password/i.test(m)) return '기존과 다른 비밀번호를 입력해 주세요.';
@@ -175,7 +177,7 @@
   '@media(max-width:820px){.bnlx.split,.bnlx .split{grid-template-columns:1fr;min-height:0;background:#fff}.bnlx .sd{position:static;height:auto;min-height:0;padding:26px 24px}.bnlx .sd div,.bnlx .sd strong::before{display:none}.bnlx .sd img{width:124px}.bnlx .fm{padding:40px 24px 36px}#bnlModal .bx:has(.split) .xx::before,#bnlModal .bx:has(.split) .xx::after{background:#fff}#bnlModal .bx:has(.split){max-width:480px}#bnlModal .xx{top:12px;right:10px}}' +
   '@media(max-width:480px){#bnlModal{padding:0;align-items:flex-end}#bnlModal .bx{max-height:94vh;max-height:94dvh}}' +
   /* 폼 */
-  '.bnlx .fh{font-size:32px;font-weight:700;line-height:1.35}.bnlx .fp{margin-top:12px!important;font-size:16px;color:var(--sub)}.bnlx .fp b{font-weight:700;color:var(--ink)}' +
+  '.bnlx .fh{font-size:32px;font-weight:700;line-height:1.35}.bnlx .fp{margin-top:12px!important;font-size:16px;color:var(--sub);overflow-wrap:anywhere}.bnlx .fp b{font-weight:700;color:var(--ink)}' +
   '.bnlx form{margin-top:40px;display:flex;flex-direction:column;gap:28px;position:relative}' +
   '.bnlx label.f{display:block;font-size:14px;font-weight:600;line-height:20px;color:var(--ink)}.bnlx label.f small{font-size:14px;font-weight:400;color:var(--mute)}' +
   '.bnlx label.f input,.bnlx label.f textarea,.bnlx label.f select{display:block;width:100%;height:48px;margin:0;padding:0;border:0;border-bottom:1px solid #b9bec7;border-radius:0;background:none;font-size:17px;font-weight:500;color:var(--ink);box-shadow:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}' +
@@ -191,6 +193,11 @@
   '.bnlx .sw{margin-top:24px!important;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;font-size:15px;line-height:24px;color:var(--mute)}.bnlx .sw>*+*{margin-left:17px!important;padding-left:17px!important;position:relative}.bnlx .sw>*+*::before{content:"";position:absolute;left:0;top:6px;width:1px;height:12px;background:#c9cdd4}' +
   '.bnlx .sw>*{padding:0;margin:0;border:0;background:none;font-size:15px;line-height:24px;font-weight:400;color:var(--sub);text-decoration:none;cursor:pointer}.bnlx .sw>:hover{color:var(--p)}.bnlx .sw>span{cursor:default;color:var(--mute)}.bnlx .sw [data-k]{font-weight:700;color:var(--ink)}' +
   '.bnlx .tx{padding:4px 0;border:0;background:none;font-size:15px;font-weight:600;color:var(--p);text-decoration:underline;text-underline-offset:4px;cursor:pointer}' +
+  /* 코드 입력 · 찾기 탭 · 로그아웃 확인 */
+  '.bnlx .cdin input{height:64px!important;font-size:30px!important;font-weight:700!important;letter-spacing:.28em!important;font-variant-numeric:tabular-nums}.bnlx .cdin input::placeholder{letter-spacing:.28em!important;color:#d5dae2}.bnlx .st{display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.55;color:var(--mute)}.bnlx .st.ok{color:var(--p)}' +
+  '.bnlx .tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:28px;border-bottom:1px solid var(--line)}.bnlx .tabs button{min-height:48px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer}.bnlx .tabs [aria-selected=true]{border-color:var(--ink);color:var(--ink)}.bnlx .tabs+form,.bnlx .tabs+.fp+form{margin-top:32px}.bnlx .tabs+.fp{margin-top:24px!important}' +
+  '.bnlx .ids{border-top:2px solid var(--ink)}.bnlx .ids li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:700}.bnlx .ids small{font-size:14px;font-weight:400;color:var(--mute);line-height:28px}' +
+  '#bnlModal .bx:has(.ask){max-width:400px}.bnlx .ask{padding:44px 32px 32px;text-align:center}.bnlx .ask .fh{font-size:23px}.bnlx .ask .fp{font-size:15px}.bnlx .ask>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}' +
   /* 진행 화면 */
   '#bnlBusy{position:fixed;inset:0;z-index:30010;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(255,255,255,.96)}' +
   '#bnlBusy .in{width:100%;max-width:380px;text-align:center}#bnlBusy .st{font-size:28px;font-weight:700}#bnlBusy .ds{margin-top:8px!important;font-size:15px;color:var(--sub);min-height:3.2em}' +
@@ -245,24 +252,45 @@
   /* ───────── 폼 ───────── */
   function F(label, attr, small) { return '<label class="f">' + label + (small ? ' <small>' + small + '</small>' : '') + '<input ' + attr + '></label>'; }
   function PW(label, name, ac, small) { return '<label class="f">' + label + (small ? ' <small>' + small + '</small>' : '') + '<span class="pw"><input type="password" name="' + name + '" autocomplete="' + ac + '" required minlength="8"><button type="button" data-eye>보기</button></span></label>'; }
+  function tabs(on) { return '<div class="tabs" role="tablist">' + [['findid', '아이디 찾기'], ['find', '비밀번호 찾기']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === on) + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+  /* 코드를 기다리는 중인 이메일 (1시간) */
+  function pend(kind) { var c = ls(C_KEY); return c && c.email && Date.now() - c.t < 36e5 && (!kind || c.kind === kind) ? c : null; }
   var VIEWS = {
     login: function (o) {
       return '<h2 class="fh" id="bnlT">로그인</h2><p class="fp">' + (o.why || '이메일과 비밀번호를 입력해 주세요.') + '</p><form data-f="login" novalidate>' +
         F('이메일', 'type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" required') + PW('비밀번호', 'password', 'current-password').replace(' minlength="8"', '') +
-        '<p class="msg" role="alert"></p><button class="bt">로그인</button></form><div class="sw"><button type="button" data-v="join" data-k>회원가입</button><button type="button" data-v="find">비밀번호 찾기</button></div>';
+        '<p class="msg" role="alert"></p><button class="bt">로그인</button></form><div class="sw"><button type="button" data-v="join" data-k>회원가입</button><button type="button" data-v="findid">아이디 찾기</button><button type="button" data-v="find">비밀번호 찾기</button></div>';
     },
     join: function () {
-      return '<h2 class="fh" id="bnlT">회원가입</h2><p class="fp">가입하면 바로 일반 회원이 되어 혁신 광장을 볼 수 있습니다.</p><form data-f="join" novalidate>' +
+      return '<h2 class="fh" id="bnlT">회원가입</h2><p class="fp">이메일로 받은 코드를 확인하면 가입이 끝나고, 바로 혁신 광장을 볼 수 있습니다.</p><form data-f="join" novalidate>' +
         F('이메일', 'type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" required') + PW('비밀번호', 'password', 'new-password', '8자 이상') +
-        F('이름', 'name="name" autocomplete="name" maxlength="50" required') + F('휴대폰', 'type="tel" name="phone" autocomplete="tel" maxlength="20"', '(선택)') +
+        F('이름', 'name="name" autocomplete="name" maxlength="50" required') + F('휴대폰', 'type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="20"', '(선택) 아이디를 찾을 때 필요합니다') +
         '<div class="r2"><label class="f">구분<select name="biz_type"><option value="biz">기존 사업자</option><option value="pre">예비 창업자</option><option value="etc">기타</option></select></label>' + F('업종·분야', 'name="field" maxlength="80"', '(선택)') + '</div>' +
+        '<label class="f bnl-refin">추천인 코드 <small>(선택)</small><input name="ref_code" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><small class="st" role="status">추천인이 없으면 비워 두세요.</small></label>' +
         '<div class="agree"><label class="ck"><input type="checkbox" data-all><b>모두 동의합니다</b></label><label class="ck"><input type="checkbox" name="age" data-req>(필수) 만 14세 이상입니다</label><label class="ck"><input type="checkbox" name="terms" data-req><span>(필수) <a href="./terms.html" target="_blank">이용약관</a>에 동의합니다</span></label><label class="ck"><input type="checkbox" name="privacy" data-req><span>(필수) <a href="./privacy.html" target="_blank">개인정보 수집·이용</a>에 동의합니다</span></label><label class="ck"><input type="checkbox" name="marketing">(선택) 모임·행사 소식을 받겠습니다</label></div>' +
-        '<p class="msg" role="alert"></p><button class="bt">가입하기</button></form><div class="sw"><span>이미 회원이신가요?</span><button type="button" data-v="login" data-k>로그인</button></div>';
+        '<p class="msg" role="alert"></p><button class="bt">인증 코드 받기</button></form><div class="sw"><span>이미 회원이신가요?</span><button type="button" data-v="login" data-k>로그인</button>' + (pend('signup') ? '<button type="button" data-v="code">받은 코드 입력</button>' : '') + '</div>';
+    },
+    /* 이메일로 받은 코드 입력 (회원가입 · 비밀번호 찾기 공용) */
+    code: function (o) {
+      var c = o.code || pend() || {}, join = c.kind !== 'recovery';
+      return '<h2 class="fh" id="bnlT">인증 코드 입력</h2><p class="fp"><b>' + esc(c.email) + '</b>' + (join ? ' 주소로 코드를 보냈습니다.' : ' 주소가 가입된 이메일이면 코드가 도착합니다.') + ' 메일이 안 보이면 스팸함도 확인해 주세요.</p><form data-f="code" novalidate>' +
+        '<label class="f cdin">코드<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="12" placeholder="000000" required></label>' +
+        '<p class="msg" role="alert"></p><button class="bt">' + (join ? '확인하고 가입 마치기' : '확인') + '</button></form><div class="sw"><button type="button" data-resend>코드 다시 받기</button><button type="button" data-v="' + (join ? 'join' : 'find') + '">이메일 바꾸기</button></div>';
+    },
+    findid: function () {
+      return '<h2 class="fh" id="bnlT">아이디·비밀번호 찾기</h2>' + tabs('findid') + '<p class="fp">아이디는 가입한 이메일입니다. 가입할 때 적은 이름과 휴대폰 번호로 찾습니다.</p><form data-f="findid" novalidate>' + F('이름', 'name="name" autocomplete="name" maxlength="50" required') + F('휴대폰', 'type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required') +
+        '<p class="msg" role="alert"></p><button class="bt">아이디 찾기</button></form><div class="sw"><button type="button" data-v="login">로그인으로 돌아가기</button></div>';
+    },
+    ids: function (o) {
+      var L = o.ids || [];
+      return '<h2 class="fh" id="bnlT">' + (L.length ? '가입한 아이디입니다' : '일치하는 회원이 없습니다') + '</h2><p class="fp">' + (L.length ? '개인정보를 지키기 위해 일부를 가렸습니다.' : '이름과 번호를 다시 확인해 주세요. 가입할 때 휴대폰을 적지 않았다면 이 방법으로는 찾을 수 없습니다.') + '</p><form>' + (L.length ? '<ul class="ids">' + L.map(function (x) { return '<li>' + esc(x.id) + '<small>' + esc(x.at) + ' 가입</small></li>'; }).join('') + '</ul>' : '') +
+        '<button type="button" class="bt" data-v="' + (L.length ? 'login' : 'findid') + '">' + (L.length ? '로그인하기' : '다시 찾기') + '</button></form><div class="sw"><button type="button" data-v="find">비밀번호 찾기</button>' + (L.length ? '' : '<button type="button" data-v="join">회원가입</button>') + '</div>';
     },
     find: function () {
-      return '<h2 class="fh" id="bnlT">비밀번호 찾기</h2><p class="fp">가입한 이메일로 비밀번호를 다시 만드는 링크를 보내 드립니다.</p><form data-f="find" novalidate>' + F('이메일', 'type="email" name="email" autocomplete="username" required') +
-        '<p class="msg" role="alert"></p><button class="bt">링크 받기</button></form><div class="sw"><button type="button" data-v="login">로그인으로 돌아가기</button></div>';
+      return '<h2 class="fh" id="bnlT">아이디·비밀번호 찾기</h2>' + tabs('find') + '<p class="fp">가입한 이메일로 인증 코드를 보내 드립니다. 코드를 확인하면 새 비밀번호를 만들 수 있습니다.</p><form data-f="find" novalidate>' + F('이메일', 'type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" required') +
+        '<p class="msg" role="alert"></p><button class="bt">인증 코드 받기</button></form><div class="sw"><button type="button" data-v="login">로그인으로 돌아가기</button></div>';
     },
+    logout: function () { return '<div class="ask"><h2 class="fh" id="bnlT">로그아웃 하시겠습니까?</h2><p class="fp">다시 이용하려면 이메일과 비밀번호가 필요합니다.</p><div><button type="button" class="bt ln" data-x>취소</button><button type="button" class="bt" data-out>로그아웃</button></div></div>'; },
     reset: function () { return '<h2 class="fh" id="bnlT">새 비밀번호</h2><p class="fp">앞으로 사용할 비밀번호를 입력해 주세요.</p><form data-f="reset" novalidate>' + PW('새 비밀번호', 'password', 'new-password', '8자 이상') + '<p class="msg" role="alert"></p><button class="bt">비밀번호 바꾸기</button></form>'; },
     upgrade: function (o) {
       var ap = S && S.user.apply === 'pending';
@@ -277,10 +305,10 @@
   };
 
   var SIDE = { login: ['다시 만나<br>반갑습니다', '생각 1%가 만나<br>더 큰 사업을 만드는 곳,<br>비즈니스혁신연구소입니다.'], join: ['다르게 생각하는<br>1%를 기다립니다', '서로 다른 업종이 만나<br>새로운 사업을 만듭니다.<br>그 시작을 함께해 주세요.'] };
-  SIDE.find = SIDE.reset = SIDE.login;
+  SIDE.find = SIDE.findid = SIDE.ids = SIDE.reset = SIDE.login; SIDE.code = SIDE.join;
   function frame(v, o) {
     var s = SIDE[v];
-    return (s ? '<aside class="sd"><img src="./img/logo-w.png" alt="비즈니스혁신연구소" onerror="this.remove()"><div><strong>' + s[0] + '</strong><p>' + s[1] + '</p></div></aside>' : '') + '<div class="fm">' + VIEWS[v](o) + '</div>';
+    return (s ? '<aside class="sd"><img src="./img/logo-w.png" alt="비즈니스혁신연구소" onerror="this.remove()"><div><strong>' + s[0] + '</strong><p>' + s[1] + '</p></div></aside>' : '') + (v === 'logout' ? VIEWS[v](o) : '<div class="fm">' + VIEWS[v](o) + '</div>');
   }
   function go(next) {
     var n = next || new URLSearchParams(location.search).get('next') || '';
@@ -289,14 +317,31 @@
   function bind(box, view, o) {
     o = o || {};
     function draw(v) {
+      if (v === 'code' && !o.code && !pend()) v = 'join';
       view = v; box.innerHTML = frame(v, o); box.classList.toggle('split', !!SIDE[v]); warm();
+      if (box._bnl) { if (o.modal) { var bx = box.closest('.bx'); if (bx) bx.scrollTop = 0; } else { var y = box.getBoundingClientRect().top; if (y < 60 || y > innerHeight * .6) window.scrollTo(0, Math.max(0, y + pageYOffset - 100)); } }   // 화면이 바뀌면 제목부터 보이게
       var f = box.querySelector('input:not([type=checkbox]),textarea'); if (f && (o.modal || matchMedia('(hover:hover)').matches)) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
     }
     draw(view);
     if (box._bnl) return; box._bnl = true;
+    var again = 0, tick;
+    /* 코드 다시 받기: 메일 서버 제한에 맞춰 60초에 한 번 */
+    function wait() {
+      again = Date.now() + 60000; clearInterval(tick);
+      tick = setInterval(function () { var b = box.querySelector('[data-resend]'), n = Math.ceil((again - Date.now()) / 1000); if (!box.isConnected || n <= 0) clearInterval(tick); if (b) { b.disabled = n > 0; b.textContent = n > 0 ? n + '초 뒤 다시 받기' : '코드 다시 받기'; } }, 500);
+    }
     function msg(t, ok) { var m = box.querySelector('.msg'); if (m) { m.textContent = t; m.className = 'msg on' + (ok ? ' ok' : ''); } }
     box.addEventListener('click', function (e) {
-      var v = e.target.closest('[data-v]'); if (v) { var keep = box.querySelector('[name=email]'); keep = keep && keep.value; draw(v.getAttribute('data-v')); var em = box.querySelector('[name=email]'); if (em && keep) em.value = keep; return; }
+      var v = e.target.closest('[data-v]'); if (v) { var keep = box.querySelector('[name=email]'); keep = keep && keep.value; o.code = null; draw(v.getAttribute('data-v')); var em = box.querySelector('[name=email]'); if (em && keep) em.value = keep; return; }
+      if (e.target.closest('[data-x]')) return closeModal();
+      if (e.target.closest('[data-out]')) { closeModal(); return doLogout(); }
+      var rs = e.target.closest('[data-resend]');
+      if (rs) {
+        var c = o.code || pend(); if (!c || rs.disabled) return;
+        rs.disabled = true;
+        (c.kind === 'recovery' ? call('/auth/v1/recover', { body: { email: c.email } }) : call('/auth/v1/resend', { body: { type: 'signup', email: c.email } })).then(function () { msg('코드를 다시 보냈습니다. 가장 최근 메일의 코드를 입력해 주세요.', true); wait(); }, function (er) { msg(koErr(er)); if (er.status === 429) wait(); else rs.disabled = false; });
+        return;
+      }
       var eye = e.target.closest('[data-eye]'); if (eye) { var i = eye.parentNode.querySelector('input'); var sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; eye.textContent = sh ? '숨김' : '보기'; }
     });
     box.addEventListener('change', function (e) {
@@ -311,38 +356,65 @@
       if (fm.email && !/^\S+@\S+\.\S+$/.test(d.email)) return msg('이메일 주소를 확인해 주세요.'), fm.email.focus();
       if (kind === 'login' && !d.password) return msg('비밀번호를 입력해 주세요.'), fm.password.focus();
       if ((kind === 'join' || kind === 'reset') && d.password.length < 8) return msg('비밀번호는 8자 이상이어야 합니다.'), fm.password.focus();
-      if (kind === 'join' && !d.name) return msg('이름을 입력해 주세요.'), fm.name.focus();
+      if ((kind === 'join' || kind === 'findid') && !d.name) return msg('이름을 입력해 주세요.'), fm.name.focus();
       if (kind === 'join' && fm.querySelector('[data-req]:not(:checked)')) return msg('필수 항목에 모두 동의해 주세요.');
+      if (kind === 'findid' && d.phone.replace(/\D/g, '').length < 9) return msg('휴대폰 번호를 확인해 주세요.'), fm.phone.focus();
+      if (kind === 'code') { d.code = d.code.replace(/\D/g, ''); if (d.code.length < 6) return msg('메일로 받은 숫자 코드를 모두 입력해 주세요.'), fm.elements.code.focus(); }
       if (kind === 'apply' && d.reason.length < 10) return msg('조금 더 자세히 적어 주세요. (10자 이상)');
       if (kind === 'connect' && d.message.length < 5) return msg('문의 내용을 적어 주세요.');
       fm._busy = true; var btn = fm.querySelector('.bt'); btn.disabled = true;
       if (document.activeElement) document.activeElement.blur();
-      var b = busy({ login: '로그인 중입니다', join: '회원가입 중입니다', find: '메일을 보내고 있습니다', reset: '비밀번호를 바꾸고 있습니다', apply: '신청서를 보내고 있습니다', connect: '문의를 보내고 있습니다' }[kind]);
+      var b = busy({ login: '로그인 중입니다', join: '인증 코드를 보내고 있습니다', code: '코드를 확인하고 있습니다', findid: '아이디를 찾고 있습니다', find: '인증 코드를 보내고 있습니다', reset: '비밀번호를 바꾸고 있습니다', apply: '신청서를 보내고 있습니다', connect: '문의를 보내고 있습니다' }[kind]);
       ACT[kind](d, o).then(function (r) {
         fm._busy = false; btn.disabled = false;
+        if (r && r.view) { b.close(); if (r.code) { o.code = r.code; ls(C_KEY, { email: r.code.email, kind: r.code.kind, t: Date.now() }); } if (r.ids) o.ids = r.ids; draw(r.view); if (r.view === 'code' && r.sent !== false) wait(); return; }
         if (r && r.msg) { b.close(); fm.querySelectorAll('label,.agree,.bt').forEach(function (x) { x.style.display = 'none'; }); return msg(r.msg, true); }
         /* 로그인·가입 완료 */
         var n = o.modal ? '' : go(o.next) || './index.html';
-        b.done(S.user.name + '님, 환영합니다', n ? '페이지를 여는 중입니다.' : '');
+        b.done(kind === 'reset' ? '비밀번호를 바꿨습니다' : S.user.name + '님, 환영합니다', n ? '페이지를 여는 중입니다.' : '');
         if (n) { location.replace(n); return; }
         emit();
         setTimeout(function () { b.close(); closeModal(); }, 450);
-      }).catch(function (er) { fm._busy = false; btn.disabled = false; b.close(); msg(koErr(er)); });
+      }).catch(function (er) {
+        fm._busy = false; btn.disabled = false; b.close();
+        if (kind === 'login' && /email_not_confirmed|not confirmed/i.test(er.code + ' ' + er.message)) {   // 가입하다 만 회원: 코드를 새로 보내고 이어서 진행
+          o.code = { email: d.email, kind: 'signup' }; ls(C_KEY, { email: d.email, kind: 'signup', t: Date.now() }); draw('code');
+          return call('/auth/v1/resend', { body: { type: 'signup', email: d.email } }).then(function () { msg('이메일 인증이 남아 있어 코드를 새로 보냈습니다.', true); wait(); }, function (e2) { msg(koErr(e2)); wait(); });
+        }
+        msg(koErr(er));
+      });
     });
   }
   function memberUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html'; }
   var ACT = {
     login: function (d) { return call('/auth/v1/token?grant_type=password', { body: { email: d.email, password: d.password } }).then(function (j) { saveFrom(j); ls('bnl_me', null); }); },
     join: function (d) {
-      return call('/auth/v1/signup?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email, password: d.password, data: { name: d.name, phone: d.phone || '', field: d.field || '', biz_type: d.biz_type || 'etc', marketing_ok: d.marketing ? 'true' : '' } } }).then(function (j) {
-        if (j && j.access_token) { saveFrom(j); return; }
+      var R = window.BNL_REF, sv = R && R.saved && R.saved(), ref = String(d.ref_code || '').replace(/\s/g, '').toLowerCase();
+      if (ref && R && R.remember) R.remember(ref);   // 나중에 다른 신청서를 쓸 때도 같은 추천인이 이어지도록
+      var data = { name: d.name, phone: d.phone || '', field: d.field || '', biz_type: d.biz_type || 'etc', marketing_ok: d.marketing ? 'true' : '', ref_code: ref, ref_source: ref ? (sv && sv.code === ref && !sv.typed ? 'link' : 'input') : '' };
+      return call('/auth/v1/signup?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email, password: d.password, data: data } }).then(function (j) {
+        if (j && j.access_token) { saveFrom(j); return; }   // 이메일 인증을 꺼 둔 경우
         var u = j && (j.user || j);
         if (u && Array.isArray(u.identities) && !u.identities.length) { var e = new Error('already'); e.code = 'user_already_exists'; throw e; }
-        return { msg: d.email + ' 주소로 확인 메일을 보냈습니다. 메일의 [가입 완료하기]를 누르면 바로 이용할 수 있습니다. 메일이 안 보이면 스팸함도 확인해 주세요.' };
+        return { view: 'code', code: { email: d.email, kind: 'signup', password: d.password, data: data, old: !!(u && u.created_at && Date.now() - Date.parse(u.created_at) > 60000) } };
       });
     },
-    find: function (d) { return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email } }).then(function () { return { msg: '메일을 보냈습니다. 메일의 링크를 눌러 새 비밀번호를 만들어 주세요.' }; }); },
-    reset: function (d) { return token().then(function (t) { if (!t) throw new Error('링크가 만료되었습니다. 비밀번호 찾기를 다시 해 주세요.'); return call('/auth/v1/user', { method: 'PUT', token: t, body: { password: d.password } }); }).then(function () {}); },
+    code: function (d, o) {
+      var c = o.code || pend(); if (!c) return Promise.reject(new Error('처음부터 다시 진행해 주세요.'));
+      return call('/auth/v1/verify', { body: { type: c.kind, email: c.email, token: d.code } }).then(function (j) {
+        if (!j || !j.access_token) throw new Error('otp_expired');
+        ls(C_KEY, null); o.code = null; saveFrom(j); ls('bnl_me', null);
+        if (c.kind === 'recovery') return { view: 'reset' };
+        if (!c.old || !c.password) return;
+        /* 예전에 인증하지 않고 멈춘 이메일로 다시 가입: 이번에 적은 비밀번호와 정보로 맞춤 */
+        return call('/auth/v1/user', { method: 'PUT', token: S.at, body: { password: c.password, data: c.data } }).catch(function () {}).then(function () {
+          return call('/rest/v1/members?id=eq.' + S.user.id, { method: 'PATCH', token: S.at, prefer: 'return=minimal', body: { name: c.data.name, phone: c.data.phone, field: c.data.field } }).catch(function () {});
+        }).then(function () { S.user.name = c.data.name; ls(S_KEY, S); });
+      });
+    },
+    findid: function (d) { return call('/rest/v1/rpc/bnl_find_id', { body: { p_name: d.name, p_phone: d.phone } }).then(function (r) { return { view: 'ids', ids: Array.isArray(r) ? r : [] }; }); },
+    find: function (d) { return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(memberUrl()), { body: { email: d.email } }).then(function () { return { view: 'code', code: { email: d.email, kind: 'recovery' } }; }); },
+    reset: function (d) { return token().then(function (t) { if (!t) throw new Error('시간이 지났습니다. 비밀번호 찾기를 다시 해 주세요.'); return call('/auth/v1/user', { method: 'PUT', token: t, body: { password: d.password } }); }).then(function () {}); },
     apply: function (d) { return token().then(function (t) { return call('/rest/v1/rpc/bnl_apply_think1', { token: t, body: { reason: d.reason } }); }).then(function () { if (S) { S.user.apply = 'pending'; ls(S_KEY, S); emit(); } return { msg: '전환 신청이 접수되었습니다. 검토 후 안내해 드립니다.' }; }); },
     connect: function (d, o) { return token().then(function (t) { return call('/rest/v1/connect_requests', { token: t, prefer: 'return=minimal', body: { company_id: String(o.id || ''), company_name: o.name, message: d.message } }); }).then(function () { return { msg: '문의를 보냈습니다. 연구소에서 확인 후 연락드리겠습니다.' }; }); }
   };
@@ -371,7 +443,8 @@
     document.addEventListener('keydown', onKey, true);
     bind(m.querySelector('.bd'), view, o);
   }
-  function logout() {
+  function logout() { if (S) open('logout'); }   // 한 번 더 확인하고 나감
+  function doLogout() {
     var t = S && S.at; clear(); ls('bnl_me', null);
     if (t) call('/auth/v1/logout?scope=local', { method: 'POST', token: t }).catch(function () {});
     if (curPage() === 'member.html') location.replace('./index.html');

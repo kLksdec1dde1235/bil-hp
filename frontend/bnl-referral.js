@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════
-   bnl-referral.js (v10) — 추천 링크 · 추천인 코드
+   bnl-referral.js (v17) — 추천 링크 · 추천인 코드
    · 추천 링크로 들어온 방문자의 코드를 30일 동안 기억했다가 신청서에 자동으로 넣습니다.
    · 푸터의 [내 추천 링크 복사], 마이페이지의 추천 링크 상자를 만듭니다.
-   · 생각 1% 그룹(전환) 신청 창에 '추천인 코드' 칸을 추가합니다.
+   · 회원가입, 생각 1% 그룹(전환), 예비 생각 1% 신청서의 '추천인 코드' 칸을 채우고 확인합니다.
    · bnl-auth.js(회원)와 supabase-config.js(연결 정보)를 그대로 씁니다.
    링크 형식:  ?utm_source=referral&utm_medium=member&utm_campaign=…&utm_content=추천인코드
    ════════════════════════════════════════════════════════════ */
@@ -13,8 +13,11 @@
   var KEEP_DAYS = 30, KEY = 'bnl_ref', PENDING = 'bnl_ref_send';
   var PAGES = {
     partner: { file: 'think1-partner-recruit.html', label: '생각 1% 파트너 신청', desc: '법률·세무·마케팅 등 전문 파트너사를 추천할 때' },
-    think1: { file: 'think1-guide.html', label: '생각 1% 그룹 신청', desc: '함께 혁신할 대표나 예비 창업자를 추천할 때' }
+    think1: { file: 'think1-guide.html', label: '생각 1% 그룹 신청', desc: '함께 혁신할 대표를 추천할 때' },
+    pre1: { file: 'pre1-guide.html', label: '예비 생각 1% 신청', desc: '새로운 사업과 창업을 꿈꾸는 분을 추천할 때' },
+    join: { file: 'member.html', hash: '#join', label: '일반 회원가입', desc: '연구소를 먼저 둘러보면 좋을 분에게 보낼 때' }
   };
+  var KINDS = ['partner', 'think1', 'pre1', 'join'];
   var GUIDE = './referral-guide.html';
 
   function ls(k, v) {
@@ -40,6 +43,9 @@
     if (!r || !isCode(r.code || '') || Date.now() - r.t > KEEP_DAYS * 864e5) return null;
     return r;
   }
+
+  /* 직접 적은 코드도 기억 (link 로 들어온 것과 구분) */
+  function remember(code) { var c = norm(code), s = saved(); if (isCode(c) && !(s && s.code === c)) ls(KEY, { code: c, medium: 'member', campaign: 'input', typed: true, t: Date.now() }); }
 
   /* ───────── 회원 모듈 연결 ───────── */
   var authP = null;
@@ -75,7 +81,7 @@
   function link(kind, code) {
     var base = location.origin + location.pathname.replace(/[^/]*$/, '');
     var file = PAGES[kind] ? PAGES[kind].file : (here() === 'index.html' ? '' : encodeURIComponent(here()));
-    return base + file + '?utm_source=referral&utm_medium=member&utm_campaign=' + kind + '&utm_content=' + encodeURIComponent(code);
+    return base + file + '?utm_source=referral&utm_medium=member&utm_campaign=' + kind + '&utm_content=' + encodeURIComponent(code) + ((PAGES[kind] || {}).hash || '');
   }
   function copy(text, input) {
     function old() {
@@ -129,11 +135,11 @@
     return '<div class="it"><strong>' + esc(label) + '</strong><p>' + esc(desc) + '</p><div class="ln"><input readonly aria-label="' + esc(label) + ' 추천 링크" value="' + esc(link(kind, code)) + '"><button type="button" class="cp" data-cp="link">링크 복사</button></div></div>';
   }
   function boxHTML(d, withPage) {
-    var f = here(), extra = withPage && f !== PAGES.partner.file && f !== PAGES.think1.file && f !== 'member.html';
+    var f = here(), extra = withPage && !KINDS.some(function (k) { return PAGES[k].file === f; });
     return '<div class="cd"><div><span>내 추천인 코드</span><b>' + esc(d.code) + '</b></div><button type="button" class="cp" data-cp="code" data-v="' + esc(d.code) + '">코드 복사</button></div>' +
-      item('partner', d.code, PAGES.partner.label, PAGES.partner.desc) + item('think1', d.code, PAGES.think1.label, PAGES.think1.desc) +
+      KINDS.map(function (k) { return item(k, d.code, PAGES[k].label, PAGES[k].desc); }).join('') +
       (extra ? item('page', d.code, '지금 보고 있는 페이지', '이 글이나 화면을 그대로 보내면서 추천할 때') : '') +
-      '<p class="ct">내 추천으로 들어온 신청: 파트너 <b>' + (+d.partner || 0) + '건</b> · 생각 1% 그룹 <b>' + (+d.think1 || 0) + '건</b> <a href="' + GUIDE + '" style="display:inline-block;margin-left:8px">사용 방법 보기</a></p>';
+      '<p class="ct">내 추천으로 들어온 신청: 파트너 <b>' + (+d.partner || 0) + '건</b> · 생각 1% 그룹 <b>' + (+d.think1 || 0) + '건</b> · 예비 생각 1% <b>' + (+d.pre1 || 0) + '건</b> · 회원가입 <b>' + (+d.join || 0) + '명</b> <a href="' + GUIDE + '" style="display:inline-block;margin-left:8px">사용 방법 보기</a></p>';
   }
   function bindCopy(root) {
     root.addEventListener('click', function (e) {
@@ -182,7 +188,7 @@
     var g = f.querySelector('.navGrid'); if (!g) return;
     style();
     var d = document.createElement('div'); d.className = 'bnl-reffoot';
-    d.innerHTML = '<div><strong>함께하면 좋을 분이 떠오르셨나요?</strong><p>회원이라면 누구나 내 추천 링크로 생각 1% 파트너와 생각 1% 그룹을 추천할 수 있습니다.</p></div><div><button type="button">내 추천 링크 복사</button><a href="' + GUIDE + '">추천 링크 사용 방법</a></div>';
+    d.innerHTML = '<div><strong>함께하면 좋을 분이 떠오르셨나요?</strong><p>회원이라면 누구나 내 추천 링크로 생각 1% 파트너, 생각 1% 그룹, 예비 생각 1%를 추천할 수 있습니다.</p></div><div><button type="button">내 추천 링크 복사</button><a href="' + GUIDE + '">추천 링크 사용 방법</a></div>';
     g.insertAdjacentElement('afterend', d);
     d.querySelector('button').addEventListener('click', open);
   }
@@ -204,11 +210,11 @@
     if (s && !input.value) input.value = s.code;
     function show(t, ok) { state.textContent = t; state.classList.toggle('ok', !!ok); }
     function run() {
-      var v = norm(input.value), k = ++seq, viaLink = saved() && saved().code === v;
+      var v = norm(input.value), k = ++seq, viaLink = saved() && saved().code === v && !saved().typed;
       if (!v) return show(input.getAttribute('data-hint') || '추천인이 없으면 비워 두세요.');
       if (v.indexOf('@') > 0) return show('추천인의 아이디로 신청됩니다. 연구소에서 확인합니다.');
       show('확인하고 있습니다');
-      check(v).then(function (ok) { if (k !== seq) return; show(ok ? (viaLink ? '추천 링크의 코드가 자동으로 들어갔습니다.' : '확인된 추천인 코드입니다.') : '등록되지 않은 코드입니다. 다시 확인해 주세요. 그대로 두어도 신청은 됩니다.', ok); },
+      check(v).then(function (ok) { if (k !== seq) return; show(ok ? (viaLink ? '추천 링크의 코드가 자동으로 들어갔습니다.' : '확인된 추천인 코드입니다.') : '등록되지 않은 코드입니다. 다시 확인해 주세요. 그대로 두어도 ' + (input.form && input.form.getAttribute('data-f') === 'join' ? '가입' : '신청') + '은 됩니다.', ok); },
         function () { if (k === seq) show('입력한 코드로 신청됩니다.'); });
     }
     input.addEventListener('input', function () { seq++; clearTimeout(tm); tm = setTimeout(run, 450); });
@@ -216,7 +222,7 @@
   }
   function value(input) {
     var v = norm(input && input.value), s = saved();
-    return { code: v, source: v ? (s && s.code === v ? 'link' : 'input') : '' };
+    return { code: v, source: v ? (s && s.code === v && !s.typed ? 'link' : 'input') : '' };
   }
 
   /* ───────── 생각 1% 그룹(전환) 신청 창 ───────── */
@@ -227,6 +233,13 @@
       l.innerHTML = '추천인 코드 (아이디) <small>(선택)</small><input name="ref_code" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><small class="st" role="status"></small>';
       var t = f.querySelector('textarea'), a = t && t.closest('label'); if (a) a.insertAdjacentElement('afterend', l); else f.insertBefore(l, f.firstChild);
       field(l.querySelector('input'), l.querySelector('.st'));
+    });
+  }
+  /* ───────── 회원가입 창: 추천 링크의 코드를 채우고 맞는지 확인 (칸은 bnl-auth.js 가 만듦) ───────── */
+  function joinForm() {
+    document.querySelectorAll('form[data-f="join"]').forEach(function (f) {
+      var i = f.querySelector('[name=ref_code]'), st = i && i.parentNode.querySelector('.st'); if (!i || !st || f._ref) return;
+      f._ref = true; style(); field(i, st);
     });
   }
   /* 신청 버튼을 누를 때 추천인도 함께 저장. 실패하면 다음 방문 때 다시 보냄 */
@@ -246,13 +259,13 @@
   function claim() {
     var A = window.BNL_AUTH, u = A && A.user(), s = saved(); if (!u || !s || u.level !== 'member' || u.apply === 'pending') return;
     var mark = u.id + ':' + s.code; if (ls('bnl_ref_claim') === mark) return;
-    rpc('bnl_set_ref', { p_code: s.code, p_source: 'link', p_final: false }, true).then(function () { ls('bnl_ref_claim', mark); }).catch(function (e) { alertBar(e.message); });
+    rpc('bnl_set_ref', { p_code: s.code, p_source: s.typed ? 'input' : 'link', p_final: false }, true).then(function () { ls('bnl_ref_claim', mark); }).catch(function (e) { alertBar(e.message); });
   }
 
-  window.BNL_REF = { saved: saved, link: link, open: open, field: field, value: value, utm: function (k) { var s = saved(); return s ? { utm_source: 'referral', utm_medium: s.medium || 'member', utm_campaign: s.campaign || '', utm_content: s.code }[k] || null : null; } };
+  window.BNL_REF = { saved: saved, link: link, open: open, field: field, value: value, remember: remember, utm: function (k) { var s = saved(); return s ? { utm_source: 'referral', utm_medium: s.medium || 'member', utm_campaign: s.campaign || '', utm_content: s.code }[k] || null : null; } };
 
   /* ───────── 시작 ───────── */
-  function scan() { footer(); mypage(); applyForm(); }
+  function scan() { footer(); mypage(); applyForm(); joinForm(); }
   function boot() {
     scan();
     var q = false;
