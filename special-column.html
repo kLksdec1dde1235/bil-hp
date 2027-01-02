@@ -350,17 +350,7 @@
     <div class="h-banner-wrapper" id="h-banner-container">
    
  
-      <a class="h-banner banner-3" data-category="homepage" href="./special-column5.html" aria-label="왜 지금 개방형 혁신인가로 이동">
-        <span class="h-num">03</span>
-        <div class="h-banner-content">
-          <h3 class="h-dummy-title">왜 지금<br>개방형 혁신인가</h3>
-          <span class="h-cat">개방형 혁신</span>
-          <p class="h-banner-text">깊이는 혼자 팔 수 있지만, 넓이는 혼자 만들 수 없다</p>
-          <span class="h-more">자세히 보기 <span class="arrow">→</span></span>
-        </div>
-      </a>
-
-         <a class="h-banner banner-1" data-category="marketing" href="./special-column1.html" aria-label="1편. 혁신을 위해 꼭 알아야 할 비즈니스의 본질로 이동">
+      <a class="h-banner banner-1" data-category="marketing" href="./special-column1.html" aria-label="1편. 혁신을 위해 꼭 알아야 할 비즈니스의 본질로 이동">
         <span class="h-num">01</span>
         <div class="h-banner-content">
           <h3 class="h-dummy-title">혁신의 최종 목적지는<br>인간과 사회의 행복이다</h3>
@@ -369,13 +359,23 @@
           <span class="h-more">자세히 보기 <span class="arrow">→</span></span>
         </div>
       </a>
- 
-     <a style="--h-bg:url('./img/fm.jpg')" class="h-banner banner-2" data-category="homepage" href="./special-column2.html" aria-label="2편. 비즈니스 성공에도 공식이 있다">
+
+      <a style="--h-bg:url('./img/fm.jpg')" class="h-banner banner-2" data-category="homepage" href="./special-column2.html" aria-label="2편. 비즈니스 성공에도 공식이 있다">
         <span class="h-num">02</span>
         <div class="h-banner-content">
           <h3 class="h-dummy-title">비즈니스 성공의 6가지 요소</h3>
           <span class="h-cat">성공의 공식</span>
           <p class="h-banner-text">성공한 기업이 공통으로 가진 6가지 구조</p>
+          <span class="h-more">자세히 보기 <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="h-banner banner-3" data-category="homepage" href="./special-column5.html" aria-label="왜 지금 개방형 혁신인가로 이동">
+        <span class="h-num">03</span>
+        <div class="h-banner-content">
+          <h3 class="h-dummy-title">왜 지금<br>개방형 혁신인가</h3>
+          <span class="h-cat">개방형 혁신</span>
+          <p class="h-banner-text">깊이는 혼자 팔 수 있지만, 넓이는 혼자 만들 수 없다</p>
           <span class="h-more">자세히 보기 <span class="arrow">→</span></span>
         </div>
       </a>
@@ -770,12 +770,37 @@
       var STEP = 12; /* ✅ 처음 노출 개수 = 클릭당 추가 노출 개수 */
  
       var filterBtns = root.querySelectorAll('.h-filter-btn');
-      var cards = Array.prototype.slice.call(root.querySelectorAll('.h-banner'));
+      var box = root.querySelector('#h-banner-container');
+      var cards = [];
       var moreBtn = root.querySelector('#h-load-more-btn');
  
       var currentFilter = 'all';
       var shown = STEP;
  
+      /* ✅ 칼럼 번호 순으로 정렬하고 01부터 빈 번호 없이 다시 매김
+            (관리자에서 등록해 menu3.js 가 나중에 넣는 카드 포함) */
+      function colNo(card){
+        if(!card.dataset.colNo){
+          var n = card.querySelector('.h-num');
+          card.dataset.colNo = parseInt(n ? n.textContent : '', 10) || 9999;
+        }
+        return Number(card.dataset.colNo);
+      }
+      function arrange(){
+        var now = Array.prototype.filter.call(box.children, function(el){ return el.classList.contains('h-banner'); });
+        var sorted = now.map(function(c, i){ return { c: c, n: colNo(c), i: i }; })
+          .sort(function(a, b){ return a.n - b.n || a.i - b.i; });
+        var moved = sorted.some(function(x, i){ return x.c !== now[i]; });
+        var end = now.length ? now[now.length - 1].nextSibling : null;
+        sorted.forEach(function(x, i){
+          if(moved) box.insertBefore(x.c, end);
+          var n = x.c.querySelector('.h-num');
+          var label = (i < 9 ? '0' : '') + (i + 1);
+          if(n && n.textContent !== label) n.textContent = label;
+        });
+        cards = sorted.map(function(x){ return x.c; });
+      }
+
       function matches(card){
         return currentFilter === 'all' || card.getAttribute('data-category') === currentFilter;
       }
@@ -815,7 +840,14 @@
         });
       }
  
-      render();
+      var ob = window.MutationObserver ? new MutationObserver(update) : null;
+      function update(){
+        if(ob) ob.disconnect();
+        arrange();
+        render();
+        if(ob) ob.observe(box, { childList: true });
+      }
+      update();
     })();
   </script>
 </section>
